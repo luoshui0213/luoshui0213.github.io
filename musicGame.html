@@ -59,8 +59,6 @@ button:active{transform:scale(.985)}
 .libdl[disabled]{opacity:.5}
 .libNote{margin:9px 0 0;padding:8px 9px;border-radius:9px;background:rgba(248,208,120,.07);border:1px solid rgba(248,208,120,.18);color:#e7cf9a;font-size:11px;line-height:1.55}
 .perfHint{margin:-2px 0 8px;color:var(--gray);font-size:10.5px;line-height:1.45;text-align:right}
-body.emergency #bgVideo,body.emergency #mediaEl{opacity:0}
-body.emergency #videoVeil{display:none}
 body.emergency #selectPage{background:#0b0b14}
 .cthead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ctbadge{font-size:10px;font-weight:400;color:var(--gray);border:1px solid var(--border);background:rgba(255,255,255,.05);border-radius:20px;padding:1px 9px;letter-spacing:0}
@@ -256,6 +254,30 @@ input[type=range]{width:130px;accent-color:var(--theme)}
 }
 
 .hidden-input{display:none}
+/* 自动降档顶部提示：不挡底部判定区，15 秒后自动收起，可直接保留原模式 */
+.perfNotice{
+  position:fixed;left:50%;top:8px;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-14px);
+  z-index:9700;width:min(94vw,620px);padding:9px 11px 8px;border-radius:12px;
+  background:linear-gradient(160deg,rgba(35,30,55,.96),rgba(15,15,25,.96));
+  border:1px solid rgba(248,208,120,.42);box-shadow:0 8px 28px rgba(0,0,0,.55);
+  color:var(--text);opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease
+}
+.perfNotice.show{opacity:1;transform:translate(-50%,0);pointer-events:auto}
+.perfNotice .pnRow{display:flex;align-items:center;gap:8px}
+.perfNotice .pnTitle{font-size:12px;font-weight:700;color:var(--gold);white-space:nowrap}
+.perfNotice .pnText{flex:1;min-width:0;font-size:11.5px;line-height:1.45;color:rgba(255,255,255,.76)}
+.perfNotice .pnKeep{flex:0 0 auto;border:1px solid rgba(248,208,120,.5);background:rgba(248,208,120,.12);color:var(--gold);border-radius:8px;padding:7px 9px;font-size:11px;font-weight:600;white-space:nowrap}
+.perfNotice .pnTrack{height:3px;margin-top:7px;border-radius:3px;background:rgba(255,255,255,.10);overflow:hidden}
+.perfNotice .pnBar{height:100%;width:100%;background:linear-gradient(90deg,var(--gold),var(--purple));border-radius:3px}
+body.lite .perfNotice{box-shadow:none}
+@media (max-width:520px){
+  .perfNotice{top:6px;top:calc(6px + env(safe-area-inset-top));padding:8px 9px 7px;border-radius:10px}
+  .perfNotice .pnRow{flex-wrap:wrap;gap:6px}
+  .perfNotice .pnText{flex-basis:100%;order:2;font-size:11px}
+  .perfNotice .pnTitle{order:1}
+  .perfNotice .pnKeep{order:3;margin-left:auto;padding:6px 8px;font-size:10.5px}
+}
+
 .toast{
   position:fixed;left:50%;bottom:84px;bottom:calc(84px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9999;
   background:rgba(20,20,35,.95);border:1px solid var(--theme);color:var(--text);padding:10px 16px;border-radius:12px;
@@ -452,6 +474,9 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
     <div class="setrow"><label>粒子特效</label>
       <label class="sw"><input type="checkbox" id="swParticle" checked><span class="slider"></span></label>
     </div>
+    <div class="setrow"><label>MV 画面 <span class="autoHint">本地视频</span></label>
+      <label class="sw"><input type="checkbox" id="swMv" checked><span class="slider"></span></label>
+    </div>
     <div class="setrow"><label>AUTO 演示 <span class="autoHint">全P · 不计成绩</span></label>
       <label class="sw"><input type="checkbox" id="swAuto"><span class="slider"></span></label>
     </div>
@@ -556,6 +581,14 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
   <button class="close" id="typesClose">关闭</button>
 </div></div>
 
+<div class="perfNotice" id="perfNotice" role="status" aria-live="polite">
+  <div class="pnRow">
+    <span class="pnTitle" id="pnTitle">自动降档</span>
+    <span class="pnText" id="pnText">性能不足，正在降低画质</span>
+    <button class="pnKeep" id="pnKeep" type="button">仍然使用原模式</button>
+  </div>
+  <div class="pnTrack"><div class="pnBar" id="pnBar"></div></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -633,6 +666,7 @@ const S = {
   scale: 1,
   showJudge: true,
   showEffect: true,
+  showMv: true,        // 本地视频 MV 画面；关闭后只保留音乐与舞台
   blockLongPress: true,
   sfx: true,          // 打击玻璃音效
   lite: IS_PHONE,     // 手机极简渲染：低分辨率/无重阴影/无粒子
@@ -642,6 +676,7 @@ const S = {
   measuredFps: 0,
   perfMode: "auto",   // auto | low | high
   perfCeil: IS_PHONE ? 0 : 2,
+  perfAutoLocked: false,  // 用户点“仍然使用原模式”后暂停自动降档
   auto: false,        // AUTO 演示：自动全 PERFECT，不计成绩
   landscapeHinted: false,
   mvHinted: false,
@@ -727,7 +762,8 @@ function updatePerfHint(){
   const dev = (PERF_INFO.cores ? PERF_INFO.cores + "核" : "核数未知") + (PERF_INFO.mem ? " / " + PERF_INFO.mem + "GB" : "");
   const mode = S.perfMode === "auto" ? "自动" : "手动";
   const fps = S.measuredFps ? " · " + Math.round(S.measuredFps) + "fps" : "";
-  el.textContent = "设备 " + dev + " · " + mode + " · " + perfLabel(S.quality) + fps;
+  const lock = S.perfMode === "auto" && S.perfAutoLocked ? " · 已保留原模式" : "";
+  el.textContent = "设备 " + dev + " · " + mode + " · " + perfLabel(S.quality) + lock + fps;
 }
 
 /* 切换渲染档位：分辨率、帧率、阴影/粒子都由这里统一控制 */
@@ -745,6 +781,48 @@ function applyPerfQuality(q, quiet){
   updatePerfHint();
   if(!quiet) toast("性能模式：" + perfLabel(q));
 }
+
+let perfNoticeTimer = 0, perfNoticeFrom = null;
+
+function hidePerfNotice(){
+  clearTimeout(perfNoticeTimer);
+  const el = $("perfNotice");
+  if(el) el.classList.remove("show");
+}
+
+function showPerfNotice(fromQ, toQ, fps){
+  const el = $("perfNotice"), text = $("pnText"), bar = $("pnBar");
+  if(!el || !text) return;
+  if(perfNoticeFrom === null) perfNoticeFrom = fromQ;
+  const reason = fps < 16 ? "帧率过低" : "帧率低于目标";
+  text.textContent = reason + "，已从「" + perfLabel(perfNoticeFrom) + "」降到「" + perfLabel(toQ) + "」；15 秒内可恢复原模式。";
+  el.classList.add("show");
+  if(bar){
+    bar.style.transition = "none";
+    bar.style.width = "100%";
+    void bar.offsetWidth;
+    bar.style.transition = "width 15s linear";
+    bar.style.width = "0%";
+  }
+  clearTimeout(perfNoticeTimer);
+  perfNoticeTimer = setTimeout(() => {
+    hidePerfNotice();
+    perfNoticeFrom = null;
+  }, 15000);
+}
+
+function keepPerfOriginal(){
+  if(perfNoticeFrom === null) return;
+  S.perfAutoLocked = true;
+  applyPerfQuality(perfNoticeFrom, true);
+  hidePerfNotice();
+  perfNoticeFrom = null;
+  updatePerfHint();
+  toast("已保留原模式，自动降档暂停");
+}
+
+const pnKeep = $("pnKeep");
+if(pnKeep) pnKeep.addEventListener("click", keepPerfOriginal);
 
 function initPerf(){
   S.perfCeil = detectPerfCeil();
@@ -868,8 +946,8 @@ function finalizeSource(kind, title, token){
 /* ---- 在线曲库 ---- */
 /** 统一处理“哪一层画面可见” */
 function updateVisualLayers(){
-  mediaVideo.classList.toggle("on", mediaKind === "video" && bgMode !== "extra");
-  bgEl.classList.toggle("on", bgMode === "extra");
+  mediaVideo.classList.toggle("on", S.showMv && mediaKind === "video" && bgMode !== "extra");
+  bgEl.classList.toggle("on", S.showMv && bgMode === "extra");
 }
 
 async function loadRemote(url, title){
@@ -906,13 +984,13 @@ async function loadLocalBlob(file, kindHint){
   const isVideo = /^video\//.test(file.type) || VIDEO_EXT.indexOf(ext) >= 0;
   const isAudio = /^audio\//.test(file.type) || AUDIO_EXT.indexOf(ext) >= 0;
 
-  let kind = "audio";
-  if(kindHint === "video") kind = "video";
-  else if(kindHint === "audio") kind = "audio";
-  else kind = isVideo ? "video" : (isAudio ? "audio" : "video");
+  /* 参考 DeepSeek 的结论：mp4 走 <audio> 只读音轨，浏览器就没有原生视频播放器可劫持。
+     所以只有“MV 画面”开启时才把本地 mp4 交给 <video>；关闭时强制走 <audio>。 */
+  const useVideoEl = isVideo && S.showMv && kindHint !== "audio";
+  const kind = useVideoEl ? "video" : "audio";
 
-  /* 只有明确是视频时才启用画面层（MV）；音频文件不碰 <video>，永不被内核劫持 */
-  useMedia(kind === "video" ? mediaVideo : mediaAudio);
+  /* 只有明确要显示 MV 时才启用 <video>；纯音频 / MV 关闭时完全不碰 video */
+  useMedia(useVideoEl ? mediaVideo : mediaAudio);
 
   setStatus("读取中…");
   revokeObjUrl();
@@ -925,7 +1003,11 @@ async function loadLocalBlob(file, kindHint){
   }catch(e){
     if(token !== loadToken) return;
     setStatus("读取失败，请重选");
-    toast("无法读取该文件，可能格式不受支持");
+    if(isVideo && !useVideoEl){
+      toast("这个 MP4 的音频轨无法直接读取；可在设置开启“MV 画面”，或换音频文件");
+    }else{
+      toast("无法读取该文件，可能格式不受支持");
+    }
     return;
   }
   finalizeSource(kind, file.name.replace(/\.\w+$/, ""), token);
@@ -1423,11 +1505,12 @@ function perfSample(ts){
   if(ts - perfLast < 1000) return;
   const fps = perfFrames * 1000 / (ts - perfLast);
   S.measuredFps = fps;
-  if(S.perfMode === "auto"){
+  if(S.perfMode === "auto" && !S.perfAutoLocked){
     const target = S.fpsCap || 30;
     if(fps < target * 0.55 && S.quality > -1){
-      applyPerfQuality(S.quality - 1, true);
-      toast(fps < 16 ? "帧率过低，已切到极简渲染" : "性能不足，已自动降低画质");
+      const fromQ = S.quality;
+      applyPerfQuality(fromQ - 1, true);
+      showPerfNotice(fromQ, S.quality, fps);
     }
   }
   updatePerfHint();
@@ -1513,7 +1596,7 @@ function render(now){
   const g = geom();
   ctx.clearRect(0, 0, W, H);
 
-  const hasVideo = !S.emergency && ((bgMode === "extra" && bgEl.readyState >= 2 && bgEl.classList.contains("on"))
+  const hasVideo = S.showMv && ((bgMode === "extra" && bgEl.readyState >= 2 && bgEl.classList.contains("on"))
                 || (mediaKind === "video" && mediaVideo.readyState >= 2 && mediaVideo.classList.contains("on")));
   if(hasVideo){
     ctx.fillStyle = S.lite ? "rgba(5,5,12,0.68)" : "rgba(5,5,12,0.56)";
@@ -2671,6 +2754,9 @@ bindSeg("segLane", v => {
 });
 bindSeg("segPerf", v => {
   S.perfMode = v;
+  S.perfAutoLocked = false;
+  hidePerfNotice();
+  perfNoticeFrom = null;
   savePerfMode(v);
   S.perfCeil = detectPerfCeil();
   if(v === "low") applyPerfQuality(0, true);
@@ -2702,6 +2788,13 @@ $("rngScale").addEventListener("input", function(){
 });
 $("swJudgeText").addEventListener("change", function(){ S.showJudge = this.checked; });
 $("swParticle").addEventListener("change", function(){ S.showEffect = this.checked; });
+$("swMv").addEventListener("change", function(){
+  S.showMv = this.checked;
+  try{ localStorage.setItem("mg_show_mv_v1", this.checked ? "1" : "0"); }catch(e){}
+  updateVisualLayers();
+  if(!S.playing) render(chartNow());
+  toast(S.showMv ? "MV 画面已开启" : "MV 画面已关闭，只保留音乐");
+});
 $("swAuto").addEventListener("change", function(){
   S.auto = this.checked;
   if(S.auto) toast("AUTO 已开启：全 PERFECT，不计成绩");
@@ -2948,6 +3041,10 @@ S.mode = "media";
   const savedOffset = readSavedOffset();
   if(savedOffset !== null) S.offsetMs = savedOffset;
   syncOffsetUI(S.offsetMs);
+  try{ S.showMv = localStorage.getItem("mg_show_mv_v1") !== "0"; }catch(e){}
+  const swMv = $("swMv");
+  if(swMv) swMv.checked = S.showMv;
+  updateVisualLayers();
   setStatus("等待选择音源...");
   updateHud();
   updateProgress(0);
