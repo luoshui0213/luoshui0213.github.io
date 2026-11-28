@@ -616,11 +616,11 @@ const extOf = n => { const m = /\.([a-z0-9]+)$/i.exec(n || ""); return m ? m[1].
 
 let toastTimer = 0;
 const toastEl = $("toast");
-function toast(msg){
+function toast(msg, ms){
   toastEl.textContent = msg;
   toastEl.classList.add("show");
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2000);
+  toastTimer = setTimeout(() => toastEl.classList.remove("show"), ms || 2000);
 }
 function setStatus(t){ $("startStatus").textContent = t; }
 
@@ -2783,7 +2783,7 @@ onlineLib.addEventListener("click", async e => {
   if(!btn || btn.classList.contains("loading")) return;
   if(!S.mvHinted){
     S.mvHinted = true;
-    toast("内置曲默认尝试播放 MV；若浏览器弹出全屏播放器，去设置关闭“MV 画面”即可只当音频");
+    toast("内置曲默认尝试播放 MV；若浏览器弹出全屏播放器，去设置关闭“MV 画面”即可只当音频", 15000);
   }
   Array.from(onlineLib.querySelectorAll(".libplay")).forEach(b => b.classList.remove("done"));
   btn.classList.add("loading");
