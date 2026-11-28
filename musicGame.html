@@ -372,7 +372,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
 <div id="selectPage">
   <a class="backhome" id="backHome" href="home.html">← 主页</a>
   <h1>音游 · PJSK 风格</h1>
-  <div class="sub">选择音源即可开玩。内置曲库受浏览器限制只播放音频，无法加载MV；本地上传 mp4 可正常播放 MV。</div>
+  <div class="sub">选择音源即可开玩。内置曲库默认尝试播放 MV；若浏览器内核查收视频，关闭设置里的“MV 画面”即可只播放音频。</div>
 
   <div class="card calibCard" id="calibCard">
     <div class="ct cthead"><span>⏱ 延迟校准</span><span class="ctbadge" id="calibBadge">未校准</span></div>
@@ -404,7 +404,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
       <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZCZz4hi2veh" data-name="鲁高校歌"><span class="idx">15</span>校歌</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZCZz4hi2veh" data-name="校歌" aria-label="下载 校歌">下载</button></div>
     </div>
     </div>
-    <div class="libNote">⚠️ 由于浏览器限制，内置歌曲无法正常播放MV。想观看 MV 请点每首后面的“下载”，保存后用本地播放器打开。</div>
+    <div class="libNote">⚠️ 内置曲默认尝试加载 MV；若被浏览器接管或卡顿，关闭设置里的“MV 画面”只播放音频，或点每首后面的“下载”用本地播放器看 MV。</div>
     <div class="sub" id="libHint" style="margin:8px 0 0;font-size:11px;text-align:center">共 15 首 · 点击播放；右侧“下载”会保存 mp4，首帧缓冲可能要几秒。</div>
   </div>
 
@@ -474,7 +474,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
     <div class="setrow"><label>粒子特效</label>
       <label class="sw"><input type="checkbox" id="swParticle" checked><span class="slider"></span></label>
     </div>
-    <div class="setrow"><label>MV 画面 <span class="autoHint">本地视频</span></label>
+    <div class="setrow"><label>MV 画面 <span class="autoHint">内置 / 本地视频</span></label>
       <label class="sw"><input type="checkbox" id="swMv" checked><span class="slider"></span></label>
     </div>
     <div class="setrow"><label>AUTO 演示 <span class="autoHint">全P · 不计成绩</span></label>
@@ -493,9 +493,9 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
 <button id="startBtn">开始游戏<small id="startStatus">等待选择音源...</small></button>
 
 <div id="gamePage" class="gamearea block">
-  <video id="bgVideo" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" muted loop disablepictureinpicture disableremoteplayback></video>
-  <video id="mediaEl" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5" x5-video-player-fullscreen="false" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"></video>
-  <!-- 在线曲库 / 音频文件走 <audio>：不渲染画面，任何内核都不会弹原生播放器或进度条 -->
+  <video id="bgVideo" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false" x5-video-orientation="portrait" muted loop disablepictureinpicture disableremoteplayback></video>
+  <video id="mediaEl" playsinline webkit-playsinline x5-playsinline x5-video-player-type="h5-page" x5-video-player-fullscreen="false" x5-video-orientation="portrait" disablepictureinpicture disableremoteplayback controlslist="nodownload noremoteplayback noplaybackrate"></video>
+  <!-- 内置曲开启 MV 时走 <video>；关闭 MV 或纯音频时走 <audio> -->
   <audio id="mediaElAudio" preload="auto"></audio>
   <div id="videoVeil"></div>
   <canvas id="gameCanvas"></canvas>
@@ -666,7 +666,7 @@ const S = {
   scale: 1,
   showJudge: true,
   showEffect: true,
-  showMv: true,        // 本地视频 MV 画面；关闭后只保留音乐与舞台
+  showMv: true,        // 内置曲 / 本地视频 MV 画面；关闭后只保留音乐与舞台
   blockLongPress: true,
   sfx: true,          // 打击玻璃音效
   lite: IS_PHONE,     // 手机极简渲染：低分辨率/无重阴影/无粒子
@@ -849,6 +849,39 @@ const mediaAudio = $("mediaElAudio");   // 音频载体：在线曲库 / 音频�
 let mediaEl = mediaVideo;               // 当前激活的载体（其余代码都通过它取时间、时长、播放状态）
 const bgEl = $("bgVideo");              // 额外背景视频（仅画面）
 
+/** 尽量让 Android/X5 把视频留在页面内，不弹原生全屏播放器 */
+function ensureInline(v){
+  if(!v) return;
+  try{
+    v.setAttribute("playsinline", "");
+    v.setAttribute("webkit-playsinline", "");
+    v.setAttribute("x5-playsinline", "");
+    v.setAttribute("x5-video-player-type", "h5-page");
+    v.setAttribute("x5-video-player-fullscreen", "false");
+    v.setAttribute("x5-video-orientation", "portrait");
+    v.setAttribute("disablepictureinpicture", "");
+    v.setAttribute("disableremoteplayback", "");
+    v.controls = false;
+    v.disablePictureInPicture = true;
+    v.disableRemotePlayback = true;
+  }catch(e){}
+}
+
+/* 内核仍把 video 切全屏时，立即退出；不暂停，避免音乐断掉 */
+["fullscreenchange","webkitfullscreenchange","mozfullscreenchange","MSFullscreenChange"].forEach(ev => {
+  document.addEventListener(ev, () => {
+    const el = document.fullscreenElement || document.webkitFullscreenElement ||
+               document.mozFullScreenElement || document.msFullscreenElement;
+    if(!el) return;
+    try{
+      if(document.exitFullscreen) document.exitFullscreen();
+      else if(document.webkitExitFullscreen) document.webkitExitFullscreen();
+      else if(document.mozCancelFullScreen) document.mozCancelFullScreen();
+      else if(document.msExitFullscreen) document.msExitFullscreen();
+    }catch(e){}
+  }, false);
+});
+
 let mediaKind = "none";            // none | video | audio
 let bgMode = "media";              // media（用音源自带画面）| extra（额外背景）
 let currentObjUrl = null;
@@ -909,6 +942,7 @@ function tryLoad(el, url, timeoutMs){
 function finalizeSource(kind, title, token){
   if(token !== loadToken) return;
   mediaKind = kind;
+  if(kind === "video") ensureInline(mediaVideo);
   S.title = title || "未命名曲目";
 
   const known = (isFinite(mediaEl.duration) && mediaEl.duration > 1);
@@ -950,29 +984,60 @@ function updateVisualLayers(){
   bgEl.classList.toggle("on", S.showMv && bgMode === "extra");
 }
 
-async function loadRemote(url, title){
+async function loadRemote(url, title, withMv){
   const token = ++loadToken;
   cancelAnalysis();
-  /* 在线曲库可能是 mp4（MV 容器）。统一用 <audio> 播放：
-     只出声不出画面，避免移动端内核把 <video> 劫持成全屏/同层播放器，
-     导致谱面被视频盖住、进度条一拖就跳到结尾。 */
-  useMedia(mediaAudio);
-  mediaKind = "none";
+  /* 内置曲默认尝试加载 MV；如果浏览器内核接管视频，用户可以关“MV 画面”只播音频。
+     MV 开关关闭时直接用 <audio>，完全不碰 <video>。 */
+  const wantVisual = !!withMv && S.showMv;
+  useMedia(wantVisual ? mediaVideo : mediaAudio);
+  if(wantVisual) ensureInline(mediaVideo);
+  mediaKind = wantVisual ? "video" : "none";
   updateVisualLayers();
   S.ready = false;
-  setStatus("解析直链中…");
+  setStatus(wantVisual ? "解析 MV 直链中…" : "解析直链中…");
 
   try{
     await tryLoad(mediaEl, url, 30000);
   }catch(e){
     if(token !== loadToken) return false;   // 已被新的点击取代，不覆盖新曲目的状态
+    if(wantVisual){
+      // 有些浏览器不支持这个 mp4 的 MV 解码，退回音频，至少能玩
+      useMedia(mediaAudio);
+      mediaKind = "none";
+      updateVisualLayers();
+      try{
+        await tryLoad(mediaEl, url, 30000);
+      }catch(e2){
+        if(token !== loadToken) return false;
+        setStatus("加载失败，请重试");
+        toast("该曲目加载失败，可能网络较慢，换个曲目或重试");
+        return false;
+      }
+      if(token !== loadToken) return false;
+      revokeObjUrl();
+      finalizeSource("audio", title, token);
+      toast("MV 加载失败，已回退为音频；仍可在设置里关闭 MV 画面");
+      return true;
+    }
     setStatus("加载失败，请重试");
     toast("该曲目加载失败，可能网络较慢，换个曲目或重试");
     return false;
   }
   if(token !== loadToken) return false;
   revokeObjUrl();
-  finalizeSource("audio", title, token);
+  if(wantVisual && mediaVideo.videoWidth <= 0){
+    // 有音无画的 mp4：别显示黑屏，改回 audio
+    useMedia(mediaAudio);
+    mediaKind = "none";
+    updateVisualLayers();
+    try{ await tryLoad(mediaEl, url, 12000); }catch(e2){}
+    if(token !== loadToken) return false;
+    finalizeSource("audio", title, token);
+    toast("该曲目没有视频画面，已改用音频播放");
+    return true;
+  }
+  finalizeSource(wantVisual ? "video" : "audio", title, token);
   return true;
 }
 
@@ -2266,7 +2331,7 @@ function syncExtraBg(){
     if(!bgEl.paused) bgEl.pause();
     return;
   }
-  if(bgEl.paused){ bgEl.play().catch(() => {}); }
+  if(bgEl.paused){ ensureInline(bgEl); bgEl.play().catch(() => {}); }
   const dur = bgEl.duration;
   if(dur && isFinite(dur)){
     const target = mediaEl.currentTime % dur;
@@ -2346,6 +2411,7 @@ function unlockAudio(){
   if(S.mode !== "media") return;
   const seq = ++unlockSeq;
   try{
+    ensureInline(mediaEl);
     mediaEl.volume = 0;
     mediaEl.currentTime = 0;
     const p = mediaEl.play();
@@ -2482,6 +2548,7 @@ function beginPlay(){
   S.paused = false;
   S.ended = false;
   if(S.mode === "media"){
+    ensureInline(mediaEl);
     try{ mediaEl.volume = 1; }catch(e){}
     const p = mediaEl.play();
     if(p && p.catch) p.catch(() => {
@@ -2510,8 +2577,8 @@ function togglePause(){
   }else{
     $("pauseLayer").classList.remove("show");
     startLoop();
-    if(S.mode === "media") mediaEl.play().catch(() => {});
-    if(bgMode === "extra") bgEl.play().catch(() => {});
+    if(S.mode === "media"){ ensureInline(mediaEl); mediaEl.play().catch(() => {}); }
+    if(bgMode === "extra"){ ensureInline(bgEl); bgEl.play().catch(() => {}); }
   }
 }
 
@@ -2716,11 +2783,11 @@ onlineLib.addEventListener("click", async e => {
   if(!btn || btn.classList.contains("loading")) return;
   if(!S.mvHinted){
     S.mvHinted = true;
-    toast("内置曲受浏览器限制：只播放音频，不加载 MV；需要 MV 请点“下载”");
+    toast("内置曲默认尝试播放 MV；若浏览器弹出全屏播放器，去设置关闭“MV 画面”即可只当音频");
   }
   Array.from(onlineLib.querySelectorAll(".libplay")).forEach(b => b.classList.remove("done"));
   btn.classList.add("loading");
-  const ok = await loadRemote(btn.dataset.url, btn.dataset.name);
+  const ok = await loadRemote(btn.dataset.url, btn.dataset.name, true);
   btn.classList.remove("loading");
   if(ok) btn.classList.add("done");
 });
