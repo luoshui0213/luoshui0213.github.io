@@ -51,6 +51,17 @@ button:active{transform:scale(.985)}
 .libgrid::-webkit-scrollbar-track{background:transparent}
 .libgrid .fbtn{min-width:0;height:auto;align-self:stretch;display:flex;align-items:center;justify-content:flex-start;text-align:left;padding:11px 10px;gap:8px;font-size:12.5px;line-height:1.45}
 .libgrid .fbtn .idx{font-size:10px;color:rgba(255,255,255,.34);font-variant-numeric:tabular-nums;letter-spacing:0}
+.libitem{display:flex;gap:6px;min-width:0;align-items:stretch}
+.libitem .fbtn{flex:1;min-width:0}
+.libdl{flex:0 0 46px;align-self:center;height:38px;border:1px solid rgba(248,208,120,.38);background:rgba(248,208,120,.08);color:var(--gold);border-radius:9px;font-size:10.5px;line-height:1.2;padding:0 5px;touch-action:manipulation;box-shadow:none}
+.libdl:active{background:rgba(248,208,120,.2)}
+.libdl.loading{opacity:.65;pointer-events:none}
+.libdl[disabled]{opacity:.5}
+.libNote{margin:9px 0 0;padding:8px 9px;border-radius:9px;background:rgba(248,208,120,.07);border:1px solid rgba(248,208,120,.18);color:#e7cf9a;font-size:11px;line-height:1.55}
+.perfHint{margin:-2px 0 8px;color:var(--gray);font-size:10.5px;line-height:1.45;text-align:right}
+body.emergency #bgVideo,body.emergency #mediaEl{opacity:0}
+body.emergency #videoVeil{display:none}
+body.emergency #selectPage{background:#0b0b14}
 .cthead{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .ctbadge{font-size:10px;font-weight:400;color:var(--gray);border:1px solid var(--border);background:rgba(255,255,255,.05);border-radius:20px;padding:1px 9px;letter-spacing:0}
 #ctaScrim{position:fixed;left:0;right:0;bottom:0;height:118px;z-index:8950;pointer-events:none;background:linear-gradient(to top,rgba(11,11,20,.98) 38%,rgba(11,11,20,.72) 68%,rgba(11,11,20,0))}
@@ -323,6 +334,7 @@ body.lite #typesPanel,
 body.lite #calibLayer{backdrop-filter:none !important;-webkit-backdrop-filter:none !important}
 body.lite .card,
 body.lite .fbtn,
+body.lite .libdl,
 body.lite #startBtn,
 body.lite #pauseBtn,
 body.lite #resultLayer .rbox,
@@ -338,7 +350,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
 <div id="selectPage">
   <a class="backhome" id="backHome" href="home.html">← 主页</a>
   <h1>音游 · PJSK 风格</h1>
-  <div class="sub">选择音源即可开玩。mp4 会自动作为背景 MV；音频文件则使用纯色舞台。</div>
+  <div class="sub">选择音源即可开玩。内置曲库受浏览器限制只播放音频，不加载 MV；本地上传 mp4 可尝试 MV。</div>
 
   <div class="card calibCard" id="calibCard">
     <div class="ct cthead"><span>⏱ 延迟校准</span><span class="ctbadge" id="calibBadge">未校准</span></div>
@@ -350,27 +362,28 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
   </div>
 
   <div class="card">
-    <div class="ct cthead"><span>☁️ 在线曲库</span><span class="ctbadge">15 首</span></div>
+    <div class="ct cthead"><span>🎵 内置曲库</span><span class="ctbadge">15 首 · 可下载</span></div>
     <div class="libwrap" id="libWrap">
     <div class="libgrid" id="onlineLib">
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/io0N84hi2vle" data-name="夏至又至"><span class="idx">01</span>夏至又至</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iKL0n4hi2wba" data-name="星降之海"><span class="idx">02</span>星降之海</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ixiIK4hi2yri" data-name="心的连接"><span class="idx">03</span>心的连接</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/idGTe4hi2zvi" data-name="为什么夏天总是属于离别"><span class="idx">04</span>为什么夏天总是属于离别</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/inrmo4hi31gf" data-name="神的随波逐流"><span class="idx">05</span>神的随波逐流</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iB4vx4hi32af" data-name="世界第一的公主殿下现场版"><span class="idx">06</span>世界第一的公主殿下现场版</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iuFj34hi32je" data-name="甩葱歌"><span class="idx">07</span>甩葱歌</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iaLYj4hi339a" data-name="你好世界"><span class="idx">08</span>你好世界</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ipOwB4hi34pc" data-name="世界第一的公主殿下辉夜姬版"><span class="idx">09</span>世界第一的公主殿下辉夜姬版</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iWWVI4hi35mf" data-name="蝴蝶"><span class="idx">10</span>蝴蝶</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/imWb14hi36mb" data-name="刀剑春秋"><span class="idx">11</span>刀剑春秋</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iz7IY4hi377c" data-name="勾指起誓"><span class="idx">12</span>勾指起誓</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iTIZS4hi37te" data-name="繁华唱遍"><span class="idx">13</span>繁华唱遍</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZQoC4hi38ab" data-name="千本樱（纯音乐版）"><span class="idx">14</span>千本樱（纯音乐版）</button>
-      <button class="fbtn" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZCZz4hi2veh" data-name="校歌"><span class="idx">15</span>校歌</button>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/io0N84hi2vle" data-name="夏至又至"><span class="idx">01</span>夏至又至</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/io0N84hi2vle" data-name="夏至又至" aria-label="下载 夏至又至">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iKL0n4hi2wba" data-name="星降之海"><span class="idx">02</span>星降之海</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iKL0n4hi2wba" data-name="星降之海" aria-label="下载 星降之海">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ixiIK4hi2yri" data-name="心的连接"><span class="idx">03</span>心的连接</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ixiIK4hi2yri" data-name="心的连接" aria-label="下载 心的连接">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/idGTe4hi2zvi" data-name="为什么夏天总是属于离别"><span class="idx">04</span>为什么夏天总是属于离别</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/idGTe4hi2zvi" data-name="为什么夏天总是属于离别" aria-label="下载 为什么夏天总是属于离别">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/inrmo4hi31gf" data-name="神的随波逐流"><span class="idx">05</span>神的随波逐流</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/inrmo4hi31gf" data-name="神的随波逐流" aria-label="下载 神的随波逐流">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iB4vx4hi32af" data-name="世界第一的公主殿下现场版"><span class="idx">06</span>世界第一的公主殿下现场版</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iB4vx4hi32af" data-name="世界第一的公主殿下现场版" aria-label="下载 世界第一的公主殿下现场版">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iuFj34hi32je" data-name="甩葱歌"><span class="idx">07</span>甩葱歌</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iuFj34hi32je" data-name="甩葱歌" aria-label="下载 甩葱歌">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iaLYj4hi339a" data-name="你好世界"><span class="idx">08</span>你好世界</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iaLYj4hi339a" data-name="你好世界" aria-label="下载 你好世界">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ipOwB4hi34pc" data-name="世界第一的公主殿下辉夜姬版"><span class="idx">09</span>世界第一的公主殿下辉夜姬版</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/ipOwB4hi34pc" data-name="世界第一的公主殿下辉夜姬版" aria-label="下载 世界第一的公主殿下辉夜姬版">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iWWVI4hi35mf" data-name="蝴蝶"><span class="idx">10</span>蝴蝶</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iWWVI4hi35mf" data-name="蝴蝶" aria-label="下载 蝴蝶">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/imWb14hi36mb" data-name="刀剑春秋"><span class="idx">11</span>刀剑春秋</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/imWb14hi36mb" data-name="刀剑春秋" aria-label="下载 刀剑春秋">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iz7IY4hi377c" data-name="勾指起誓"><span class="idx">12</span>勾指起誓</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iz7IY4hi377c" data-name="勾指起誓" aria-label="下载 勾指起誓">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iTIZS4hi37te" data-name="繁华唱遍"><span class="idx">13</span>繁华唱遍</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iTIZS4hi37te" data-name="繁华唱遍" aria-label="下载 繁华唱遍">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZQoC4hi38ab" data-name="千本樱（纯音乐版）"><span class="idx">14</span>千本樱（纯音乐版）</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZQoC4hi38ab" data-name="千本樱（纯音乐版）" aria-label="下载 千本樱（纯音乐版）">下载</button></div>
+      <div class="libitem"><button class="fbtn libplay" data-url="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZCZz4hi2veh" data-name="校歌"><span class="idx">15</span>校歌</button><button class="libdl" data-dl="https://lz.qaiu.top/parser?url=https://wwbph.lanzoul.com/iZCZz4hi2veh" data-name="校歌" aria-label="下载 校歌">下载</button></div>
     </div>
     </div>
-    <div class="sub" id="libHint" style="margin:8px 0 0;font-size:11px;text-align:center">共 15 首 · 点击后自动解析直链，首帧缓冲可能要几秒。</div>
+    <div class="libNote">⚠️ 由于浏览器限制，内置歌曲只播放音频，不能播放 MV。想观看 MV 请点每首后面的“下载”，保存后用本地播放器打开。</div>
+    <div class="sub" id="libHint" style="margin:8px 0 0;font-size:11px;text-align:center">共 15 首 · 点击播放；右侧“下载”会保存 mp4，首帧缓冲可能要几秒。</div>
   </div>
 
   <div class="card">
@@ -404,6 +417,12 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
       </div>
     </div>
     <div class="laneHint">📱 手机建议横屏；竖屏最高 6 轨，5–6 轨会偏窄。电脑 / 平板可开放 8、10 轨。</div>
+    <div class="setrow"><label>性能模式</label>
+      <div class="seg" id="segPerf">
+        <button data-v="auto" class="on">自动</button><button data-v="low">省电</button><button data-v="high">高画质</button>
+      </div>
+    </div>
+    <div class="perfHint" id="perfHint">正在检测设备性能…</div>
     <div class="setrow"><label>难度</label>
       <div class="seg" id="segDiff">
         <button data-v="easy">简单</button><button data-v="normal">普通</button>
@@ -617,8 +636,15 @@ const S = {
   blockLongPress: true,
   sfx: true,          // 打击玻璃音效
   lite: IS_PHONE,     // 手机极简渲染：低分辨率/无重阴影/无粒子
+  quality: IS_PHONE ? 0 : 2,   // -1 极简 / 0 省电 / 1 均衡 / 2 高画质
+  emergency: false,   // 自动检测到极低帧率后的最低负载模式
+  fpsCap: IS_PHONE ? 30 : 60,  // 目标帧率
+  measuredFps: 0,
+  perfMode: "auto",   // auto | low | high
+  perfCeil: IS_PHONE ? 0 : 2,
   auto: false,        // AUTO 演示：自动全 PERFECT，不计成绩
   landscapeHinted: false,
+  mvHinted: false,
 
   notes: [],
   duration: 0,
@@ -660,6 +686,76 @@ const KEYMAPS = {
   10: ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";"]
 };
 const MAX_LANES = IS_PHONE ? 6 : 10;
+
+/* ===================== 设备性能自适应 ===================== */
+const PERF_INFO = (() => {
+  const mem = Number(navigator.deviceMemory) || 0;
+  const cores = Number(navigator.hardwareConcurrency) || 0;
+  const dpr = Number(window.devicePixelRatio) || 1;
+  return { mem, cores, dpr };
+})();
+
+/* 先按硬件给一个“上限”，避免低端机一上来就开高画质 */
+function detectPerfCeil(){
+  const mem = PERF_INFO.mem, cores = PERF_INFO.cores;
+  if(IS_PHONE){
+    return (mem >= 6 && cores >= 8) ? 1 : 0;
+  }
+  if(IS_TABLET){
+    return (mem >= 4 || cores >= 6) ? 2 : 1;
+  }
+  return 2;
+}
+
+function readPerfMode(){
+  try{
+    const v = localStorage.getItem("mg_perf_mode_v1");
+    return (v === "low" || v === "high") ? v : "auto";
+  }catch(e){ return "auto"; }
+}
+function savePerfMode(v){
+  try{ localStorage.setItem("mg_perf_mode_v1", v); }catch(e){}
+}
+
+function perfLabel(q){
+  return q < 0 ? "极简" : q === 0 ? "省电" : q === 1 ? "均衡" : "高画质";
+}
+
+function updatePerfHint(){
+  const el = $("perfHint");
+  if(!el) return;
+  const dev = (PERF_INFO.cores ? PERF_INFO.cores + "核" : "核数未知") + (PERF_INFO.mem ? " / " + PERF_INFO.mem + "GB" : "");
+  const mode = S.perfMode === "auto" ? "自动" : "手动";
+  const fps = S.measuredFps ? " · " + Math.round(S.measuredFps) + "fps" : "";
+  el.textContent = "设备 " + dev + " · " + mode + " · " + perfLabel(S.quality) + fps;
+}
+
+/* 切换渲染档位：分辨率、帧率、阴影/粒子都由这里统一控制 */
+function applyPerfQuality(q, quiet){
+  q = Math.max(-1, Math.min(2, Number(q) || 0));
+  S.quality = q;
+  S.lite = q < 2;
+  S.emergency = q < 0;
+  S.fpsCap = q < 0 ? 20 : q === 0 ? 30 : q === 1 ? 45 : 60;
+  if(document.body){
+    document.body.classList.toggle("lite", S.lite);
+    document.body.classList.toggle("emergency", S.emergency);
+  }
+  resizeCanvas();
+  updatePerfHint();
+  if(!quiet) toast("性能模式：" + perfLabel(q));
+}
+
+function initPerf(){
+  S.perfCeil = detectPerfCeil();
+  S.perfMode = readPerfMode();
+  const seg = $("segPerf");
+  if(seg) Array.from(seg.children).forEach(b => b.classList.toggle("on", b.dataset.v === S.perfMode));
+  if(S.perfMode === "low") applyPerfQuality(0, true);
+  else if(S.perfMode === "high") applyPerfQuality(2, true);
+  else applyPerfQuality(S.perfCeil, true);
+}
+
 const DIFFS = {
   easy:   { minGap: 0.40, pick: 0.62, laneGap: 0.26, hold: 0.16, flick: 0.06, rate: 1.0 },
   normal: { minGap: 0.26, pick: 0.82, laneGap: 0.20, hold: 0.20, flick: 0.16, rate: 1.9 },
@@ -1228,9 +1324,10 @@ function updateVeil(){
 function resizeCanvas(){
   const w = canvas.clientWidth, h = canvas.clientHeight;
   if(!w || !h) return;
-  /* 手机强制 1x 背板：Via/小米浏览器在 2x + 阴影下会掉到 1~3fps */
+  /* 档位决定背板分辨率：低端机 1x，均衡 1.25x，高画质最高 2x */
   viewW = w; viewH = h;
-  const dpr = Math.min(window.devicePixelRatio || 1, S.lite ? 1 : 2);
+  const cap = S.quality < 0 ? 0.78 : S.quality === 0 ? 1 : S.quality === 1 ? 1.25 : 2;
+  const dpr = Math.min(window.devicePixelRatio || 1, cap);
   canvas.width = Math.floor(w * dpr);
   canvas.height = Math.floor(h * dpr);
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -1308,12 +1405,33 @@ let lastFrameTs = 0;
 function frame(ts){
   rafId = requestAnimationFrame(frame);
   const stamp = ts || performance.now();
-  /* 手机锁 30fps，电脑/平板锁 60fps；帧间隔不够就跳过，减少 GPU/CPU 占用 */
-  if(stamp - lastFrameTs < (S.lite ? 32 : 15)) return;
+  const minGap = 1000 / (S.fpsCap || 60) - 1.5;
+  if(stamp - lastFrameTs < minGap) return;
   lastFrameTs = stamp;
   const now = chartNow();
   if(S.playing && !S.paused) tick(now);
   render(now);
+  perfSample(stamp);
+}
+
+/* 自动性能探针：只降不升，避免局中反复跳档 */
+let perfLast = 0, perfFrames = 0;
+function perfSample(ts){
+  if(!S.playing || S.paused || S.ended){ perfLast = 0; perfFrames = 0; return; }
+  if(!perfLast){ perfLast = ts; perfFrames = 0; return; }
+  perfFrames++;
+  if(ts - perfLast < 1000) return;
+  const fps = perfFrames * 1000 / (ts - perfLast);
+  S.measuredFps = fps;
+  if(S.perfMode === "auto"){
+    const target = S.fpsCap || 30;
+    if(fps < target * 0.55 && S.quality > -1){
+      applyPerfQuality(S.quality - 1, true);
+      toast(fps < 16 ? "帧率过低，已切到极简渲染" : "性能不足，已自动降低画质");
+    }
+  }
+  updatePerfHint();
+  perfLast = ts; perfFrames = 0;
 }
 
 const ambCanvas = document.createElement("canvas");
@@ -1395,8 +1513,8 @@ function render(now){
   const g = geom();
   ctx.clearRect(0, 0, W, H);
 
-  const hasVideo = (bgMode === "extra" && bgEl.readyState >= 2 && bgEl.classList.contains("on"))
-                || (mediaKind === "video" && mediaVideo.readyState >= 2 && mediaVideo.classList.contains("on"));
+  const hasVideo = !S.emergency && ((bgMode === "extra" && bgEl.readyState >= 2 && bgEl.classList.contains("on"))
+                || (mediaKind === "video" && mediaVideo.readyState >= 2 && mediaVideo.classList.contains("on")));
   if(hasVideo){
     ctx.fillStyle = S.lite ? "rgba(5,5,12,0.68)" : "rgba(5,5,12,0.56)";
     ctx.fillRect(0, 0, W, H);
@@ -1438,7 +1556,8 @@ function render(now){
   drawLanes(g);
   drawJudgeLine(g, now);
   drawNotes(now, g);
-  if(!S.lite) drawEffects();
+  if(!S.lite && S.showEffect) drawParticles();
+  drawJudgeTexts();
 }
 
 function drawLanes(g){
@@ -1701,7 +1820,7 @@ function spawnParticles(x, y, color, count){
 }
 
 function addJudge(text, x, y, color){
-  if(S.lite || !S.showJudge) return;
+  if(!S.showJudge) return;
   const now = performance.now();
   // 同一轨道连续判定时复用同一条文字，避免叠字糊成一片
   for(const it of judgeTexts){
@@ -1713,9 +1832,8 @@ function addJudge(text, x, y, color){
   judgeTexts.push({ txt: text, x: x, y: y, c: color, t0: now, life: 620 });
 }
 
-function drawEffects(){
+function drawParticles(){
   const now = performance.now();
-  const W = viewW || canvas.clientWidth;
   for(let i = particles.length - 1; i >= 0; i--){
     const p = particles[i];
     const e = now - p.t0;
@@ -1728,7 +1846,13 @@ function drawEffects(){
     ctx.fill();
   }
   ctx.globalAlpha = 1;
+}
 
+/* 判定文字独立绘制：手机 lite 模式也保留 PERFECT / GREAT / MISS 提示 */
+function drawJudgeTexts(){
+  if(!S.showJudge || !judgeTexts.length) return;
+  const now = performance.now();
+  const W = viewW || canvas.clientWidth;
   for(let i = judgeTexts.length - 1; i >= 0; i--){
     const j = judgeTexts[i];
     const e = now - j.t0;
@@ -1736,12 +1860,12 @@ function drawEffects(){
     const k = e / j.life;
     ctx.globalAlpha = 1 - k * k;
     ctx.fillStyle = j.c;
-    const fs = Math.min(19, Math.max(15, W / 24));
+    const fs = Math.min(19, Math.max(14, W / 26));
     ctx.font = "bold " + fs.toFixed(0) + "px system-ui,-apple-system,sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.shadowColor = "rgba(0,0,0,0.9)";
-    ctx.shadowBlur = 8;
+    ctx.shadowBlur = S.lite ? 0 : 8;
     ctx.fillText(j.txt, j.x, j.y - k * 40);
     ctx.shadowBlur = 0;
   }
@@ -2434,10 +2558,84 @@ function syncLibScroll(){
 onlineLib.addEventListener("scroll", syncLibScroll, { passive: true });
 setTimeout(syncLibScroll, 0);
 window.addEventListener("resize", () => setTimeout(syncLibScroll, 120));
+
+/* 下载内置曲目的 mp4：先 fetch 成 blob 再触发保存，拿不到 CORS 时退回直链 */
+async function downloadTrack(url, name, btn){
+  if(!url || !btn || btn.dataset.busy) return;
+  btn.dataset.busy = "1";
+  btn.classList.add("loading");
+  const old = btn.textContent;
+  btn.textContent = "0%";
+  const safe = (name || "内置歌曲").replace(/[\\/:*?"<>|]/g, "_");
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => { try{ ctrl.abort(); }catch(e){} }, 90000);
+  try{
+    const res = await fetch(url, { mode: "cors", credentials: "omit", signal: ctrl.signal });
+    if(!res.ok || res.type === "opaque") throw new Error("download http " + res.status);
+    const total = Number(res.headers.get("content-length")) || 0;
+    let blob;
+    if(res.body && res.body.getReader){
+      const reader = res.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while(true){
+        const step = await reader.read();
+        if(step.done) break;
+        chunks.push(step.value);
+        received += step.value.length;
+        if(total) btn.textContent = Math.min(99, Math.floor(received / total * 100)) + "%";
+      }
+      blob = new Blob(chunks, { type: "video/mp4" });
+    }else{
+      blob = await res.blob();
+    }
+    if(!blob || !blob.size) throw new Error("empty file");
+    const obj = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = obj;
+    a.download = safe + ".mp4";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => { try{ URL.revokeObjectURL(obj); }catch(e){} }, 30000);
+    btn.textContent = "✓";
+    toast("已下载：" + safe + ".mp4");
+  }catch(e){
+    btn.textContent = "直链";
+    toast("浏览器拦截了保存，已打开直链；可在新页面另存");
+    try{
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = safe + ".mp4";
+      a.target = "_blank";
+      a.rel = "noopener";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }catch(e2){ try{ window.open(url, "_blank"); }catch(e3){} }
+  }finally{
+    clearTimeout(timer);
+    btn.classList.remove("loading");
+    delete btn.dataset.busy;
+    setTimeout(() => { if(btn.textContent === "✓" || btn.textContent === "直链") btn.textContent = old; }, 1800);
+  }
+}
+
 onlineLib.addEventListener("click", async e => {
-  const btn = e.target.closest("button");
-  if(!btn || !btn.dataset.url || btn.classList.contains("loading")) return;
-  Array.from(onlineLib.children).forEach(b => b.classList.remove("done"));
+  const dl = e.target.closest("[data-dl]");
+  if(dl){
+    e.preventDefault();
+    e.stopPropagation();
+    downloadTrack(dl.dataset.dl, dl.dataset.name, dl);
+    return;
+  }
+  const btn = e.target.closest("button[data-url]");
+  if(!btn || btn.classList.contains("loading")) return;
+  if(!S.mvHinted){
+    S.mvHinted = true;
+    toast("内置曲受浏览器限制：只播放音频，不加载 MV；需要 MV 请点“下载”");
+  }
+  Array.from(onlineLib.querySelectorAll(".libplay")).forEach(b => b.classList.remove("done"));
   btn.classList.add("loading");
   const ok = await loadRemote(btn.dataset.url, btn.dataset.name);
   btn.classList.remove("loading");
@@ -2470,6 +2668,16 @@ bindSeg("segLane", v => {
   S.lanes = lanes;
   S.lanePress = new Array(10).fill(0);
   if(S.ready) buildChart(S.onsets, S.onsetLevels);
+});
+bindSeg("segPerf", v => {
+  S.perfMode = v;
+  savePerfMode(v);
+  S.perfCeil = detectPerfCeil();
+  if(v === "low") applyPerfQuality(0, true);
+  else if(v === "high") applyPerfQuality(2, true);
+  else applyPerfQuality(S.perfCeil, true);
+  if(v === "high" && IS_PHONE) toast("高画质可能卡顿，建议用自动");
+  updatePerfHint();
 });
 bindSeg("segDiff", v => {
   S.difficulty = v;
@@ -2734,7 +2942,7 @@ window.addEventListener("blur", clearInputs);
 /* ===================== 初始化 ===================== */
 S.mode = "media";
 (function init(){
-  document.body.classList.toggle("lite", S.lite);
+  initPerf();
   document.body.classList.toggle("phone", IS_PHONE);
   resizeCanvas();
   const savedOffset = readSavedOffset();
