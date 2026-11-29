@@ -1474,6 +1474,397 @@ html[data-theme="light"] .br-fallback{
   color:rgba(85,70,42,.78);background:rgba(154,115,37,.055);border-color:rgba(154,115,37,.2);
 }
 html[data-theme="light"] .br-fallback a{color:#7d5d1c;border-color:rgba(125,93,28,.35);}
+
+/* ================= 后室 C-1001 特写 ================= */
+.card.br-feature{
+  margin-top:22px;
+  padding:clamp(22px,3.4vw,34px);
+  border-radius:26px;
+  border-color:rgba(232,200,122,.2);
+  background:
+    radial-gradient(80% 80% at 0% 0%,rgba(232,200,122,.09),transparent 58%),
+    linear-gradient(150deg,rgba(24,21,14,.92),rgba(10,9,7,.94));
+  box-shadow:inset 0 1px 0 rgba(255,236,190,.05),0 24px 44px -34px rgba(0,0,0,.9);
+}
+.br-feature-k{
+  display:block;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.2em;
+  color:rgba(232,200,122,.6);text-transform:uppercase;
+}
+.br-feature h3{
+  margin:9px 0 18px;font-size:clamp(22px,3.2vw,30px);line-height:1.35;
+  color:#f0e1bc;letter-spacing:.02em;
+}
+.br-feature-body{
+  max-width:84ch;color:rgba(231,220,198,.78);font-size:15px;line-height:2.05;
+}
+.br-feature-body p{margin:0 0 14px;}
+.br-feature-body p:last-child{margin-bottom:0;}
+.br-feature-line{
+  color:#ffd98a;font-size:17px;font-weight:700;letter-spacing:.04em;
+  margin:18px 0 !important;
+}
+.br-feature-foot{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  margin-top:22px;padding-top:16px;border-top:1px solid rgba(232,200,122,.16);
+}
+.br-feature-foot .mono{font-size:10px;letter-spacing:.16em;color:rgba(232,200,122,.46);}
+.br-feature-foot a{
+  color:#ffd98a;font-size:12px;padding:7px 12px;border:1px solid rgba(232,200,122,.25);border-radius:999px;
+}
+html[data-theme="light"] .card.br-feature{
+  background:
+    radial-gradient(80% 80% at 0% 0%,rgba(154,115,37,.08),transparent 58%),
+    linear-gradient(150deg,#fffaf0,#f1e8d6);
+  border-color:rgba(154,115,37,.2);
+}
+html[data-theme="light"] .br-feature-k{color:rgba(112,84,30,.62);}
+html[data-theme="light"] .br-feature h3{color:#352c1b;}
+html[data-theme="light"] .br-feature-body{color:rgba(55,46,31,.84);}
+html[data-theme="light"] .br-feature-line{color:#76551b;}
+html[data-theme="light"] .br-feature-foot .mono{color:rgba(112,84,30,.58);}
+html[data-theme="light"] .br-feature-foot a{color:#7d5d1c;border-color:rgba(154,115,37,.26);}
+
+/* ================= SCP 基金会板块 ================= */
+.card.fd-hero{
+  position:relative;
+  padding:0;
+  overflow:hidden;
+  border-radius:30px;
+  border-color:rgba(196,70,58,.24);
+  background:
+    radial-gradient(90% 100% at 0% 0%,rgba(190,48,42,.19),transparent 58%),
+    radial-gradient(70% 90% at 100% 100%,rgba(120,95,80,.1),transparent 66%),
+    linear-gradient(145deg,rgba(24,18,18,.94),rgba(9,8,10,.96));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.04),0 28px 52px -38px rgba(0,0,0,.95);
+}
+.card.fd-hero::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:
+    linear-gradient(rgba(255,120,100,.045) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(255,120,100,.035) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(180deg,#000,transparent 82%);
+  -webkit-mask-image:linear-gradient(180deg,#000,transparent 82%);
+}
+.fd-hero-inner{
+  position:relative;z-index:1;
+  display:grid;grid-template-columns:minmax(0,1.35fr) minmax(230px,.65fr);
+  gap:clamp(24px,4vw,52px);align-items:end;
+  padding:clamp(28px,4.6vw,48px);
+}
+.fd-hero-copy{min-width:0;}
+.fd-kicker{display:flex;align-items:center;gap:10px;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:rgba(255,150,136,.62);}
+.fd-mark{
+  display:grid;place-items:center;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(255,120,100,.5);color:#ff9184;
+  font:800 11px/1 ui-monospace,monospace;letter-spacing:.1em;
+  box-shadow:0 0 24px -5px rgba(255,95,78,.5),inset 0 0 18px rgba(255,95,78,.08);
+}
+.fd-hero h2{
+  margin:20px 0 16px;font-size:clamp(30px,5vw,50px);line-height:1.3;letter-spacing:.02em;color:#f3e7dd;
+}
+.fd-red{color:#ff7063;}
+.fd-lede{max-width:58ch;color:rgba(228,211,201,.74);font-size:14.5px;line-height:1.95;}
+.fd-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px;}
+.fd-hero .btn.primary{
+  background:linear-gradient(135deg,#ff9588,#d34a3f 62%,#ffb3a8);
+  color:#1d0807;box-shadow:0 16px 34px -16px rgba(199,63,54,.75),inset 0 1px 0 rgba(255,255,255,.4);
+}
+.fd-hero .btn{color:#f0ddd4;border-color:rgba(255,150,135,.2);background:rgba(255,255,255,.035);}
+.fd-hero .btn:hover{background:rgba(255,120,100,.1);}
+.fd-aside{
+  align-self:stretch;display:flex;flex-direction:column;justify-content:center;
+  padding:18px 0 18px 22px;border-left:1px solid rgba(255,120,100,.18);
+}
+.fd-aside-k{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.2em;color:rgba(255,150,136,.5);}
+.fd-aside b{display:block;margin:7px 0 2px;font-size:54px;line-height:1;font-family:ui-monospace,monospace;color:#ff8b7e;letter-spacing:-.04em;}
+.fd-aside-t{font-size:12px;color:rgba(226,207,196,.68);}
+.fd-aside-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px;}
+.fd-aside-tags span{font-size:10px;color:rgba(232,206,194,.62);border:1px solid rgba(255,150,136,.14);border-radius:999px;padding:4px 8px;}
+.fd-aside-link{margin-top:20px;color:#ffad9f;font-size:11px;border-bottom:1px solid rgba(255,150,136,.24);align-self:flex-start;padding-bottom:3px;}
+@media (min-width:960px){
+  .fd-emblem{width:122px;height:122px;}
+  .fd-logo{width:112px;height:112px;}
+}
+
+.fd-head{
+  display:flex;align-items:flex-end;justify-content:space-between;gap:20px;
+  margin:34px 0 16px;
+}
+.fd-head-copy{display:flex;flex-direction:column;gap:5px;}
+.fd-mini{font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.18em;color:rgba(255,130,112,.54);}
+.fd-head h3{margin:0;font-size:21px;letter-spacing:.02em;color:var(--c-text);}
+.fd-source-note{max-width:52ch;color:var(--c-text-mute);font-size:12px;line-height:1.8;text-align:right;}
+.fd-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,2vw,18px);}
+.fd-item{
+  display:flex;flex-direction:column;min-width:0;min-height:230px;
+  padding:20px;border:1px solid rgba(196,70,58,.16);border-radius:20px;
+  background:linear-gradient(160deg,rgba(24,19,19,.86),rgba(10,9,11,.88));
+  color:var(--c-text);position:relative;overflow:hidden;
+  transition:transform .3s var(--ease),border-color .3s,box-shadow .3s,background .3s;
+}
+.fd-item::before{
+  content:"";position:absolute;left:0;right:0;top:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(255,120,100,.55),transparent);
+  opacity:.65;
+}
+.fd-item:hover{transform:translateY(-5px);border-color:rgba(255,120,100,.36);background:linear-gradient(160deg,rgba(34,25,24,.9),rgba(12,10,12,.92));box-shadow:0 24px 44px -30px rgba(0,0,0,.95);}
+.fd-code{display:flex;align-items:center;gap:7px;color:rgba(255,150,136,.48);font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.12em;}
+.fd-code b{font-size:22px;line-height:1;color:#ff9487;letter-spacing:.03em;}
+.fd-object{margin-left:auto;font-size:9px;letter-spacing:.08em;padding:4px 7px;border-radius:999px;border:1px solid rgba(255,150,136,.2);color:rgba(255,170,155,.8);}
+.fd-object.euc{color:#ffd27a;border-color:rgba(255,210,122,.26);}
+.fd-object.cn{color:#ffaca0;border-color:rgba(255,150,136,.24);}
+.fd-object.o5{color:#ff7d6e;border-color:rgba(255,125,110,.32);}
+.fd-title{display:block;margin-top:16px;font-size:20px;line-height:1.4;font-weight:650;color:#f2ded5;}
+.fd-title small{display:block;margin-top:3px;font-size:11px;font-weight:400;color:rgba(255,150,136,.7);letter-spacing:.02em;}
+.fd-note{display:block;margin-top:12px;color:rgba(227,210,199,.7);font-size:13px;line-height:1.85;}
+.fd-go{margin-top:auto;padding-top:16px;color:rgba(255,170,155,.82);font-size:11px;letter-spacing:.04em;}
+.fd-item:hover .fd-go{color:#ffd0c4;}
+
+.card.fd-feature{
+  margin-top:22px;padding:clamp(22px,3.4vw,34px);border-radius:26px;
+  border-color:rgba(196,70,58,.2);
+  background:
+    radial-gradient(80% 90% at 0% 0%,rgba(190,48,42,.13),transparent 56%),
+    linear-gradient(150deg,rgba(24,16,17,.94),rgba(9,8,10,.96));
+}
+.fd-feature-k{display:block;font-family:ui-monospace,monospace;font-size:10px;letter-spacing:.16em;color:rgba(255,130,112,.58);}
+.fd-feature h3{margin:9px 0 18px;font-size:clamp(22px,3.2vw,30px);line-height:1.35;color:#ff9b8d;}
+.fd-feature-body{max-width:84ch;color:rgba(232,215,204,.78);font-size:15px;line-height:2;}
+.fd-feature-body p{margin:0 0 14px;}
+.fd-feature-body p:last-child{margin-bottom:0;}
+.fd-feature-line{color:#ff7869;font-size:17px;font-weight:700;letter-spacing:.04em;margin:18px 0 !important;}
+.fd-feature-foot{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:22px;padding-top:16px;border-top:1px solid rgba(255,120,100,.14);}
+.fd-feature-foot .mono{font-size:10px;letter-spacing:.14em;color:rgba(255,130,112,.46);}
+.fd-feature-foot a{color:#ffad9f;font-size:12px;padding:7px 12px;border:1px solid rgba(255,120,100,.24);border-radius:999px;}
+.fd-foot{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px 18px;border:1px solid rgba(196,70,58,.14);border-radius:16px;background:rgba(255,255,255,.02);}
+.fd-license{display:flex;align-items:center;gap:10px;flex-wrap:wrap;color:var(--c-text-mute);font-size:12px;line-height:1.7;}
+.fd-license-badge{font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.08em;color:#ff9b8d;border:1px solid rgba(255,120,100,.24);border-radius:999px;padding:4px 8px;}
+.fd-foot a{color:#ffad9f;font-size:12px;}
+
+@media (max-width:900px){
+  .fd-hero-inner{grid-template-columns:minmax(0,1fr);align-items:start;gap:22px;}
+  .fd-aside{border-left:0;border-top:1px solid rgba(255,120,100,.16);padding:18px 0 0;}
+  .fd-aside b{font-size:42px;}
+  .fd-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .fd-source-note{text-align:left;max-width:100%;}
+}
+@media (max-width:640px){
+  .fd-hero-inner{padding:24px 20px 22px;}
+  .fd-hero h2{font-size:clamp(27px,8vw,34px);margin-top:18px;}
+  .fd-actions{flex-direction:column;align-items:stretch;}
+  .fd-actions .btn{justify-content:center;}
+  .fd-head{flex-direction:column;align-items:flex-start;gap:8px;}
+  .fd-grid{grid-template-columns:minmax(0,1fr);}
+  .fd-item{min-height:0;}
+  .fd-feature-body{font-size:14px;line-height:1.95;}
+  .fd-feature h3{font-size:25px;}
+  .fd-foot{align-items:flex-start;flex-direction:column;}
+}
+html[data-theme="light"] .card.fd-hero{
+  background:
+    radial-gradient(90% 100% at 0% 0%,rgba(190,48,42,.1),transparent 58%),
+    linear-gradient(145deg,#fffaf8,#efeaec);
+  border-color:rgba(165,50,42,.2);
+}
+html[data-theme="light"] .fd-hero h2{color:#2a1b1a;}
+html[data-theme="light"] .fd-lede{color:rgba(60,45,42,.8);}
+html[data-theme="light"] .fd-kicker{color:rgba(145,45,38,.68);}
+html[data-theme="light"] .fd-mark{color:#a93b32;border-color:rgba(165,50,42,.4);box-shadow:none;}
+html[data-theme="light"] .fd-aside{border-color:rgba(165,50,42,.18);}
+html[data-theme="light"] .fd-aside-k{color:rgba(145,45,38,.6);}
+html[data-theme="light"] .fd-aside b{color:#a93b32;}
+html[data-theme="light"] .fd-aside-t{color:rgba(60,45,42,.72);}
+html[data-theme="light"] .fd-aside-tags span{color:rgba(90,64,58,.7);border-color:rgba(165,50,42,.16);}
+html[data-theme="light"] .fd-aside-link{color:#8e312b;border-color:rgba(165,50,42,.28);}
+html[data-theme="light"] .fd-hero .btn{color:#3d2724;border-color:rgba(165,50,42,.2);background:rgba(255,255,255,.6);}
+html[data-theme="light"] .fd-hero .btn.primary{
+  color:#270d0a;
+  background:linear-gradient(135deg,#ff9588,#d34a3f 62%,#ffb3a8);
+  box-shadow:0 16px 34px -16px rgba(199,63,54,.55);
+}
+html[data-theme="light"] .fd-mini{color:rgba(145,45,38,.65);}
+html[data-theme="light"] .fd-head h3{color:#2a1b1a;}
+html[data-theme="light"] .fd-source-note{color:rgba(60,45,42,.66);}
+html[data-theme="light"] .fd-item{background:linear-gradient(160deg,#fffdfb,#f4eeee);border-color:rgba(165,50,42,.16);color:#2a1b1a;}
+html[data-theme="light"] .fd-item:hover{background:linear-gradient(160deg,#fffaf7,#f2e7e5);border-color:rgba(165,50,42,.3);}
+html[data-theme="light"] .fd-code{color:rgba(145,45,38,.55);}
+html[data-theme="light"] .fd-code b{color:#a93b32;}
+html[data-theme="light"] .fd-object{color:rgba(145,45,38,.8);border-color:rgba(165,50,42,.2);}
+html[data-theme="light"] .fd-title{color:#2a1b1a;}
+html[data-theme="light"] .fd-title small{color:rgba(145,45,38,.72);}
+html[data-theme="light"] .fd-note{color:rgba(60,45,42,.74);}
+html[data-theme="light"] .fd-go{color:#8e312b;}
+html[data-theme="light"] .card.fd-feature{background:linear-gradient(150deg,#fffaf7,#f1e7e6);border-color:rgba(165,50,42,.2);}
+html[data-theme="light"] .fd-feature-k{color:rgba(145,45,38,.6);}
+html[data-theme="light"] .fd-feature h3{color:#8e312b;}
+html[data-theme="light"] .fd-feature-body{color:rgba(55,40,37,.84);}
+html[data-theme="light"] .fd-feature-line{color:#a93b32;}
+html[data-theme="light"] .fd-foot{background:rgba(165,50,42,.035);border-color:rgba(165,50,42,.14);}
+html[data-theme="light"] .fd-license{color:rgba(60,45,42,.68);}
+html[data-theme="light"] .fd-license-badge{color:#8e312b;border-color:rgba(165,50,42,.26);}
+html[data-theme="light"] .fd-foot a{color:#8e312b;}
+
+/* 手机端 6 个 tab：保持一行，必要时横向滑动 */
+@media (max-width:520px){
+  .tabs{padding:3px;gap:2px;}
+  .tab{font-size:10px;padding:5px 6px;gap:2px;}
+  .tab .tab-ico,.tab .tab-avatar{display:none;}
+}
+
+
+@media (min-width:1000px){
+  .fd-grid .fd-item-wide{grid-column:span 2;}
+}
+@media (max-width:360px){
+  .tab{font-size:9.4px;padding:5px 5px;}
+}
+
+html[data-theme="light"] .fd-object.euc{color:#7e5a18;border-color:rgba(154,115,37,.24);}
+html[data-theme="light"] .fd-object.o5{color:#9b352d;border-color:rgba(165,50,42,.24);}
+
+/* ===== SCP 基金会：高度机密头部 ===== */
+.fd-classified{
+  position:relative;z-index:2;
+  display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:12px;
+  padding:7px clamp(18px,3.2vw,34px);
+  border-bottom:1px solid rgba(255,120,100,.18);
+  background:
+    repeating-linear-gradient(135deg,rgba(190,48,42,.12) 0 6px,rgba(190,48,42,.03) 6px 12px),
+    #150b0a;
+  font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.16em;text-transform:uppercase;
+}
+.fd-classified-l{color:#ff8072;font-weight:700;letter-spacing:.2em;}
+.fd-classified-m{color:rgba(226,194,180,.55);}
+.fd-classified-r{color:rgba(255,150,136,.65);text-align:right;}
+.fd-emblem{
+  flex:0 0 auto;width:92px;height:92px;display:grid;place-items:center;
+  position:relative;border-radius:50%;
+  background:radial-gradient(circle at 50% 45%,#2b1210,#0b0707 70%);
+  border:1px solid rgba(255,150,136,.24);
+  box-shadow:0 0 0 5px rgba(255,90,74,.035),0 0 34px -10px rgba(255,95,78,.55);
+}
+.fd-emblem::before,.fd-emblem::after{
+  content:"";position:absolute;width:16px;height:16px;border:1px solid rgba(255,150,136,.45);
+}
+.fd-emblem::before{left:-5px;top:-5px;border-right:0;border-bottom:0;}
+.fd-emblem::after{right:-5px;bottom:-5px;border-left:0;border-top:0;}
+.fd-logo{display:block;width:82px;height:82px;filter:drop-shadow(0 0 3px rgba(255,47,69,.9)) drop-shadow(0 0 12px rgba(255,96,43,.55));}
+.fd-kicker{align-items:flex-start;gap:14px;}
+.fd-kicker-text{display:flex;flex-direction:column;gap:5px;padding-top:5px;}
+.fd-kicker-text b{font-family:ui-monospace,monospace;font-size:12px;letter-spacing:.2em;color:#ffad9f;font-weight:700;}
+.fd-kicker-text i{font-style:normal;font-size:9px;letter-spacing:.14em;color:rgba(229,194,181,.52);}
+.card.fd-hero::after{
+  content:"SCP";position:absolute;right:18px;bottom:-42px;z-index:0;
+  font:800 190px/1 ui-monospace,monospace;letter-spacing:-.08em;
+  color:rgba(255,120,100,.035);pointer-events:none;user-select:none;
+}
+.fd-hero-inner{z-index:1;padding-top:clamp(26px,4.2vw,42px);}
+.fd-hero-bottom{
+  position:relative;z-index:2;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px clamp(18px,3.2vw,34px);
+  border-top:1px solid rgba(255,120,100,.16);
+  background:rgba(8,5,5,.55);
+  font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.12em;color:rgba(224,188,174,.5);
+}
+.fd-clearance{
+  padding:4px 8px;border:1px solid rgba(255,120,100,.28);border-radius:3px;
+  color:#ff9588;letter-spacing:.18em;
+}
+html[data-theme="light"] .fd-classified{
+  background:repeating-linear-gradient(115deg,rgba(255,255,255,.035) 0 2px,transparent 2px 8px),linear-gradient(90deg,#2a0d0a,#3a1210 55%,#220b09);
+  border-color:rgba(211,74,63,.35);
+}
+html[data-theme="light"] .fd-classified-l{color:#ff8578;}
+html[data-theme="light"] .fd-classified-m{color:rgba(255,218,206,.82);}
+html[data-theme="light"] .fd-classified-r{color:rgba(255,218,206,.68);}
+html[data-theme="light"] .fd-hero-bottom{background:rgba(255,255,255,.36);border-color:rgba(165,50,42,.14);color:rgba(75,52,46,.6);}
+html[data-theme="light"] .fd-clearance{color:#97372f;border-color:rgba(165,50,42,.28);}
+html[data-theme="light"] .fd-kicker-text b{color:#97372f;}
+html[data-theme="light"] .fd-kicker-text i{color:rgba(75,52,46,.6);}
+
+/* ===== 基金会内部宣言 ===== */
+.card.fd-manifesto{
+  position:relative;overflow:hidden;
+  margin-top:18px;padding:clamp(22px,3.4vw,34px);
+  border-radius:24px;border-color:rgba(196,70,58,.2);
+  background:
+    linear-gradient(135deg,rgba(255,120,100,.035),transparent 52%),
+    linear-gradient(150deg,rgba(20,14,14,.95),rgba(8,7,8,.97));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 24px 46px -38px rgba(0,0,0,.95);
+}
+.card.fd-manifesto::before{
+  content:"CLASSIFIED";position:absolute;right:-20px;top:58px;
+  transform:rotate(-9deg);font:800 clamp(38px,8vw,92px)/1 ui-monospace,monospace;
+  letter-spacing:.08em;color:rgba(255,100,84,.055);pointer-events:none;white-space:nowrap;
+}
+.fd-manifesto-top{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding-bottom:11px;border-bottom:1px dashed rgba(255,120,100,.2);
+  font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.16em;color:rgba(255,150,136,.55);
+}
+.fd-manifesto h3{
+  position:relative;z-index:1;margin:16px 0 16px;font-size:clamp(20px,3vw,27px);line-height:1.45;
+  color:#f1ddd4;letter-spacing:.02em;
+}
+.fd-manifesto-body{position:relative;z-index:1;max-width:82ch;color:rgba(228,210,200,.76);font-size:14.5px;line-height:2.02;}
+.fd-manifesto-body p{margin:0 0 13px;}
+.fd-manifesto-body p:last-child{margin-bottom:0;}
+.fd-manifesto-lead{font-size:16px;color:rgba(245,222,209,.88);letter-spacing:.01em;}
+.fd-manifesto-final{
+  margin:19px 0 0 !important;padding-top:15px;border-top:1px solid rgba(255,120,100,.18);
+  color:#ff8072;font-size:18px;font-weight:700;letter-spacing:.05em;
+}
+.fd-manifesto-sign{
+  position:relative;z-index:1;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:18px;padding-top:12px;border-top:1px dashed rgba(255,120,100,.16);
+  color:rgba(255,150,136,.44);font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.1em;
+}
+html[data-theme="light"] .card.fd-manifesto{
+  background:linear-gradient(135deg,rgba(165,50,42,.035),transparent 52%),linear-gradient(150deg,#fffaf7,#f1e7e4);
+  border-color:rgba(165,50,42,.2);
+}
+html[data-theme="light"] .fd-manifesto::before{color:rgba(165,50,42,.07);}
+html[data-theme="light"] .fd-manifesto-top{color:rgba(145,45,38,.58);border-color:rgba(165,50,42,.18);}
+html[data-theme="light"] .fd-manifesto h3{color:#382421;}
+html[data-theme="light"] .fd-manifesto-body{color:rgba(55,39,36,.82);}
+html[data-theme="light"] .fd-manifesto-lead{color:rgba(55,39,36,.92);}
+html[data-theme="light"] .fd-manifesto-final{color:#97372f;border-color:rgba(165,50,42,.2);}
+html[data-theme="light"] .fd-manifesto-sign{color:rgba(145,45,38,.55);border-color:rgba(165,50,42,.16);}
+
+/* ===== 档案区密级丝带 ===== */
+.fd-ribbon{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:22px;padding:9px 15px;border:1px solid rgba(196,70,58,.16);border-radius:13px;
+  background:
+    repeating-linear-gradient(135deg,rgba(196,70,58,.06) 0 6px,transparent 6px 12px),
+    rgba(255,255,255,.015);
+  font-family:ui-monospace,monospace;font-size:9px;letter-spacing:.14em;color:rgba(255,150,136,.52);
+}
+html[data-theme="light"] .fd-ribbon{background:repeating-linear-gradient(135deg,rgba(165,50,42,.05) 0 6px,transparent 6px 12px),rgba(165,50,42,.02);border-color:rgba(165,50,42,.15);color:rgba(145,45,38,.58);}
+
+@media (max-width:640px){
+  .fd-classified{grid-template-columns:1fr auto;gap:4px 10px;padding:8px 18px;}
+  .fd-hero-bottom{flex-direction:column;align-items:flex-start;gap:3px;padding-right:78px;}
+  .fd-hero-bottom .fd-clearance{align-self:flex-start;}
+  .fd-ribbon{flex-direction:column;align-items:flex-start;gap:4px;padding-right:78px;}
+  .fd-classified-m{grid-column:1/-1;grid-row:2;font-size:8px;letter-spacing:.08em;}
+  .fd-emblem{width:88px;height:88px;}
+  .fd-logo{width:80px;height:80px;}
+  .fd-kicker-text i{font-size:8px;letter-spacing:.09em;}
+  .fd-kicker{gap:11px;}
+  .fd-kicker-text b{font-size:10.5px;letter-spacing:.14em;}
+  .fd-kicker-text i{font-size:8px;letter-spacing:.08em;}
+  .fd-hero-bottom{font-size:8px;letter-spacing:.04em;padding:9px 18px;}
+  .fd-manifesto h3{font-size:22px;}
+  .fd-manifesto-body{font-size:14px;line-height:1.95;}
+  .fd-manifesto-lead{font-size:15px;}
+  .fd-manifesto-final{font-size:16px;}
+  .fd-manifesto-sign{font-size:8px;}
+  .fd-ribbon{font-size:8px;padding:8px 11px;}
+}
+
 </style>
 </head>
 <body>
@@ -1513,6 +1904,9 @@ html[data-theme="light"] .br-fallback a{color:#7d5d1c;border-color:rgba(125,93,2
       </button>
       <button class="tab" role="tab" id="tab-articles" aria-controls="panel-articles" aria-selected="false" tabindex="-1" data-tab="articles">
         <span class="tab-ico" aria-hidden="true">▤</span>Backrooms后室
+      </button>
+      <button class="tab" role="tab" id="tab-foundation" aria-controls="panel-foundation" aria-selected="false" tabindex="-1" data-tab="foundation">
+        <span class="tab-ico" aria-hidden="true">◈</span>SCP
       </button>
       <button class="tab" role="tab" id="tab-support" aria-controls="panel-support" aria-selected="false" tabindex="-1" data-tab="support">
         <span class="tab-ico" aria-hidden="true">✧</span>应援
@@ -1757,10 +2151,10 @@ int main()
 
       <aside class="br-aside" aria-label="栏目信息">
         <span class="br-aside-k">Reading Room</span>
-        <span class="br-aside-n">06</span>
+        <span class="br-aside-n">11</span>
         <span class="br-aside-t">篇精选条目</span>
         <div class="br-aside-tags">
-          <span>层级 · 5</span>
+          <span>层级 · 10</span>
           <span>物品 · 1</span>
         </div>
         <a class="br-aside-link" href="https://backrooms-wiki-cn.wikidot.com/" target="_blank" rel="noopener"><i>Backrooms中文维基↗</i></a>
@@ -1778,11 +2172,11 @@ int main()
 
     <div class="br-head">
       <div class="br-head-copy">
-        <span class="br-mini">INDEX / 06</span>
+        <span class="br-mini">INDEX / 11</span>
         <h3>推荐阅读</h3>
       </div>
       <div class="br-source-note">
-        <span>六篇入门条目 · 优先打开 wikidot 原站；原站暂时不可用时再切代理站</span>
+        <span>十一篇档案条目 · 优先打开 wikidot 原站；原站暂时不可用时再切代理站</span>
       </div>
     </div>
 
@@ -1834,7 +2228,65 @@ int main()
         <span class="br-note">一件物品的条目，标题本身就是预告：你拿起它的时候，事情就已经开始了。</span>
         <span class="br-go">阅读原文 →</span>
       </a>
+
+      <a class="br-item" href="https://backrooms-wiki-cn.wikidot.com/level-c-53" target="_blank" rel="noopener">
+        <span class="br-num">07</span>
+        <span class="br-chips"><span class="tag">层级</span><span class="tag">短条目</span></span>
+        <span class="br-title">Level C-53<small>安全 · 稳定 · 实体绝迹</small></span>
+        <span class="br-note">评分 +200 的 C 层群条目，生存难度为 0；页面内容较短，适合先快速浏览。</span>
+        <span class="br-go">阅读原文 →</span>
+      </a>
+
+      <a class="br-item" href="https://backrooms-wiki-cn.wikidot.com/level-c-324" target="_blank" rel="noopener">
+        <span class="br-num">08</span>
+        <span class="br-chips"><span class="tag">层级</span><span class="tag">死区</span></span>
+        <span class="br-title">Level C-324<small>电梯间</small></span>
+        <span class="br-note">一部不断下降的电梯，记录位置约在 900 层；切入时会严重眩晕，1 层按钮始终亮着且无法关闭。</span>
+        <span class="br-go">阅读原文 →</span>
+      </a>
+
+      <a class="br-item" href="https://backrooms-wiki-cn.wikidot.com/level-c-526" target="_blank" rel="noopener">
+        <span class="br-num">09</span>
+        <span class="br-chips"><span class="tag">层级</span><span class="tag">梦境</span></span>
+        <span class="br-title">Level C-526<small>禾·梦</small></span>
+        <span class="br-note">后室 C 层群第 526 层。稻田、梦话，以及一句反复出现的“别忘记了他的梦”。</span>
+        <span class="br-go">阅读原文 →</span>
+      </a>
+
+      <a class="br-item" href="https://backrooms-wiki-cn.wikidot.com/level-c-546" target="_blank" rel="noopener">
+        <span class="br-num">10</span>
+        <span class="br-chips"><span class="tag">层级</span><span class="tag">精神效应</span></span>
+        <span class="br-title">Level C-546<small>治愈</small></span>
+        <span class="br-note">生存难度写作“治愈”，但文档作者疑似受到精神危害影响；发现它的流浪者已被证实死亡。</span>
+        <span class="br-go">阅读原文 →</span>
+      </a>
+
+      <a class="br-item" href="https://backrooms-wiki-cn.wikidot.com/level-c-1001" target="_blank" rel="noopener">
+        <span class="br-num">11</span>
+        <span class="br-chips"><span class="tag">层级</span><span class="tag">宜居</span></span>
+        <span class="br-title">Level C-1001<small>打破天穹</small></span>
+        <span class="br-note">后室文明打破天穹之后发现的第一层级；安全、可长期聚居、无有害实体。</span>
+        <span class="br-go">阅读原文 →</span>
+      </a>
     </div>
+
+    <article class="card br-feature">
+      <span class="br-feature-k">FEATURED / LEVEL C-1001 · 打破天穹</span>
+      <h3>后室文明，仍在热烈地活着</h3>
+      <div class="br-feature-body">
+        <p>自从第一个人类从前厅切入到后室，已有近两百年之久；而即便是从前厅与后室之间的联系彻底断绝开始算起，也已经过去了大半个世纪了。</p>
+        <p>后室文明从未享受过与前厅人相匹配的幸运。初入后室时，在这些茫然的人们面前呈现的是一个又一个未经探索、危机四伏的世界；是遍地横行、无法用任何已知物理知识去分析的异常实体；甚至还有心怀鬼胎、随时可能为了生存而弃你于深渊之中的同胞们。</p>
+        <p>随着时间的推移，秩序与文明开始在这片超空间之中立足。在先驱者的带领下，颠沛流离的日子成为过去，一个又一个未知的恶意实体被总结规律、写入档案，荒无人烟甚至险境丛生的层级也被改造成适合长居的家园，后室人的生活逐渐稳定下来。</p>
+        <p>但即便如此，后室超空间本身的意志似乎仍然不想让人类获得安宁。它不甘心自己就这样被陌生的闯入者征服，仍在明里暗里地使绊子，试图证明自己仍然能够左右这个文明的命运，掌控其中每个个体的生杀大权。</p>
+        <p>它错了。人类文明已经在这里创造了一个又一个奇迹，没有理由不相信奇迹仍会继续下去，万世长存；更没有理由不相信即便是在百代甚至千代之后，最初的探索者们的意志也依然会如钻石般发出光芒，永远铭刻在每一个人的灵魂深处。</p>
+        <p class="br-feature-line">因为我们正热烈地活着。</p>
+        <p>我们注定会这样热烈地活下去。人类将永不放弃探索星空，就如前辈们亦不曾放弃过击破笼罩寰宇的天穹一般。</p>
+      </div>
+      <div class="br-feature-foot">
+        <span class="mono">LEVEL C-1001 / 档案摘录</span>
+        <a href="https://backrooms-wiki-cn.wikidot.com/level-c-1001" target="_blank" rel="noopener">阅读完整条目 ↗</a>
+      </div>
+    </article>
 
     <div class="br-fallback">
       <span>以上任意条目打不开时，通常是 wikidot 原站波动；可先打开 <a href="https://brcn.backroomswiki.cn/" target="_blank" rel="noopener">代理站</a>，再按相同路径访问。</span>
@@ -1851,6 +2303,156 @@ int main()
         <a href="https://backrooms-wiki-cn.wikidot.com/" target="_blank" rel="noopener">wikidot 原站 ↗</a>
         <a href="https://brcn.backroomswiki.cn/" target="_blank" rel="noopener">代理站 ↗</a>
       </div>
+    </div>
+  </section>
+
+  <!-- ================= SCP 基金会 ================= -->
+  <section class="tabpanel" id="panel-foundation" role="tabpanel" aria-labelledby="tab-foundation">
+    <article class="card fd-hero">
+      <div class="fd-classified" role="group" aria-label="文件密级">
+        <span class="fd-classified-l">TOP SECRET</span>
+        <span class="fd-classified-m">FOUNDATION INTERNAL ARCHIVE · LEVEL 4 CLEARANCE</span>
+        <span class="fd-classified-r">ACCESS LOGGED</span>
+      </div>
+      <div class="fd-hero-inner">
+        <div class="fd-hero-copy">
+          <div class="fd-kicker">
+            <span class="fd-emblem" aria-hidden="true">
+              <svg class="fd-logo" viewBox="0 0 250 250" role="img" aria-label="SCP 基金会徽记">
+                <defs>
+                  <linearGradient id="fdNeon" x1="20" y1="8" x2="230" y2="244" gradientUnits="userSpaceOnUse">
+                    <stop offset="0" stop-color="#ff2f45"/>
+                    <stop offset=".26" stop-color="#ff7a35"/>
+                    <stop offset=".52" stop-color="#ffd66b"/>
+                    <stop offset=".76" stop-color="#ff7a45"/>
+                    <stop offset="1" stop-color="#ff335c"/>
+                  </linearGradient>
+                  <filter id="fdThin" x="-8%" y="-8%" width="116%" height="116%">
+                    <feMorphology in="SourceGraphic" operator="erode" radius="2.2"/>
+                  </filter>
+                </defs>
+                <path d="M118.62 238.86 C117.63 238.81 115.41 238.6 113.69 238.39 C111.97 238.18 110.2 237.98 109.75 237.94 C109.3 237.89 108.26 237.72 107.43 237.56 C106.6 237.39 105.36 237.17 104.68 237.06 C103.5 236.88 100.82 236.27 98.75 235.74 C98.23 235.6 97.18 235.33 96.4 235.13 C95.62 234.93 94.55 234.62 94.03 234.45 C93.5 234.27 92.61 233.99 92.06 233.83 C90.66 233.4 88.81 232.75 87.12 232.09 C83.15 230.53 83.13 230.52 80.69 229.41 C77.42 227.93 73.19 225.78 71.12 224.56 C67.86 222.63 66.21 221.58 63.69 219.83 C62.44 218.97 62.25 218.83 59.98 217.14 C59.31 216.65 58.52 216.16 58.23 216.05 L57.69 215.85 L56.98 215.92 C56.59 215.96 55.89 216.14 55.42 216.32 C54.95 216.5 54.03 216.84 53.38 217.07 C52.72 217.3 51.54 217.72 50.75 218.01 C49.96 218.29 48.64 218.77 47.81 219.06 C46.99 219.36 45.67 219.83 44.88 220.12 C40.1 221.85 39.81 221.92 39.15 221.57 C38.5 221.23 38.44 221.15 33.94 213.44 C33.33 212.41 32.75 211.42 32.65 211.25 C32.54 211.08 32.05 210.24 31.55 209.38 C31.06 208.52 30.37 207.33 30.02 206.75 C29.67 206.17 29.2 205.35 28.96 204.94 C27.96 203.16 27.49 202.35 26.63 200.88 C26.12 200.02 25.59 199.12 25.44 198.88 C25.28 198.63 25.02 198.18 24.85 197.88 C24.54 197.31 24.28 196.87 22.94 194.56 C22.53 193.88 22.02 192.99 21.79 192.59 C21.38 191.89 20.96 191.15 20.04 189.59 C19.79 189.16 19.38 188.45 19.13 188 C18.87 187.55 18.37 186.68 18 186.06 C17.64 185.44 16.92 184.21 16.4 183.31 C15.27 181.36 14.89 180.7 13.94 179.06 C12.15 176.01 11.43 174.76 11 174 C10.5 173.11 10.02 172.29 9 170.56 C7.71 168.35 7.46 167.93 6.92 167 C6.63 166.48 5.99 165.32 5.5 164.41 L4.61 162.76 L4.55 162.16 L4.48 161.56 L4.83 161.04 C5.03 160.76 5.75 160 6.44 159.35 C8.23 157.69 12.11 154.13 14.51 151.94 C19.39 147.5 19.16 147.98 18.56 143.25 L18.25 140.81 L18.12 137.12 C17.84 129.34 18.34 121.49 19.43 116.28 C19.6 115.47 19.83 114.22 19.94 113.5 C20.26 111.26 21.7 105.28 22.64 102.2 C23.67 98.85 25.6 93.54 26.58 91.4 C26.74 91.04 26.87 90.71 26.87 90.67 C26.88 90.09 31.04 81.98 33.16 78.44 C39.36 68.07 47.96 58.07 56.93 50.81 C57.27 50.54 57.86 50.06 58.24 49.75 C59.56 48.67 62.82 46.28 64.75 44.97 C69.35 41.84 74.7 38.79 79.38 36.63 C80.58 36.07 81.67 35.56 81.8 35.48 C81.93 35.41 82.38 35.22 82.8 35.06 C86.16 33.78 86.66 33.27 87.06 30.69 C87.18 29.93 87.38 28.86 87.51 28.31 C87.64 27.76 87.86 26.54 87.99 25.6 C88.13 24.66 88.36 23.38 88.5 22.75 C88.64 22.12 88.87 20.84 89 19.9 C89.51 16.4 90 14.67 90.58 14.29 L90.93 14.06 L125.06 14.06 L159.19 14.06 L159.66 14.3 L160.13 14.53 L160.44 15.06 C160.62 15.37 160.87 16.18 161.06 17.07 C161.22 17.89 161.45 18.84 161.55 19.19 C161.65 19.53 161.83 20.32 161.94 20.94 C162.05 21.56 162.27 22.54 162.44 23.12 C162.6 23.71 162.82 24.67 162.93 25.25 C163.03 25.83 163.29 26.99 163.49 27.81 C163.7 28.64 164 29.98 164.18 30.8 C164.35 31.61 164.66 32.63 164.86 33.06 L165.22 33.84 L165.82 34.25 C166.14 34.48 166.84 34.84 167.36 35.07 C169.48 35.97 170.45 36.43 173.38 37.91 C177.1 39.8 177.67 40.12 181.18 42.23 C203.48 55.63 221.46 79.33 228 103.94 C228.2 104.69 228.44 105.54 228.54 105.83 C228.64 106.11 228.82 106.81 228.93 107.39 C229.05 107.97 229.28 108.95 229.44 109.57 C229.61 110.2 229.86 111.41 230.01 112.26 C230.15 113.11 230.4 114.49 230.56 115.31 C230.72 116.14 230.89 117.18 230.94 117.62 C230.98 118.07 231.18 119.81 231.39 121.48 C232.19 128.11 232.24 137.98 231.49 143.69 C231.36 144.72 231.18 146.14 231.1 146.84 L230.96 148.12 L231.11 148.8 L231.26 149.48 L231.98 150.17 C232.54 150.71 239 156.16 241.99 158.61 C242.29 158.86 243.12 159.56 243.82 160.17 L245.11 161.28 L245.32 161.82 C245.64 162.65 245.53 162.93 243.63 166.19 C242.99 167.29 242.24 168.58 241.96 169.06 C240.93 170.88 240.52 171.59 240.06 172.38 C239.8 172.82 239.38 173.55 239.13 174 C238.87 174.45 238.37 175.32 238 175.94 C237.63 176.56 237.13 177.43 236.87 177.88 C236.62 178.32 236.2 179.05 235.94 179.5 C235.68 179.95 235.26 180.68 235 181.12 C234.75 181.57 234.13 182.64 233.63 183.5 C233.13 184.36 232.18 185.99 231.53 187.12 C230.28 189.28 229.8 190.11 229.04 191.41 C228.79 191.84 228.38 192.55 228.13 193 C227.87 193.45 227.37 194.32 227 194.94 C226.64 195.56 226.15 196.39 225.92 196.78 C225.69 197.18 225.31 197.82 225.08 198.22 C224.85 198.61 224.36 199.44 224 200.06 C223.64 200.68 223.15 201.51 222.92 201.91 C222.69 202.3 222.29 202.98 222.04 203.41 C221.79 203.84 221.38 204.55 221.12 205 C220.87 205.45 220.36 206.32 220 206.94 C219.63 207.56 219.15 208.39 218.92 208.78 C218.11 210.17 217.66 210.95 217 212.06 C216.64 212.68 216.15 213.51 215.92 213.91 C215.69 214.3 215.29 214.98 215.04 215.41 C214.79 215.84 214.38 216.55 214.12 217 C213.87 217.45 213.37 218.29 213.03 218.88 C212.68 219.46 212.22 220.22 212.02 220.57 C211.06 222.21 210.28 222.37 207.5 221.5 C206.64 221.23 205.09 220.75 204.06 220.43 C203.03 220.11 201.6 219.66 200.88 219.44 C200.15 219.21 198.8 218.79 197.88 218.5 C196.95 218.22 195.48 217.75 194.62 217.48 L193.06 216.97 L192.17 216.91 L191.28 216.84 L190.8 217 C190.53 217.09 189.87 217.48 189.33 217.86 C188.79 218.25 187.89 218.89 187.33 219.29 C182.81 222.52 178.07 225.33 172.62 228 C171.22 228.7 169.87 229.36 169.62 229.49 C168.87 229.88 166.51 230.84 164.69 231.5 C163.72 231.85 162.6 232.27 162.19 232.43 C160.84 232.98 155.92 234.56 154 235.07 C150.23 236.06 147.01 236.82 145.46 237.06 C144.79 237.17 143.74 237.36 143.15 237.49 C142.55 237.62 141.56 237.79 140.94 237.87 C135.1 238.58 133.38 238.77 131.44 238.87 C128.84 239.01 121.28 239.01 118.62 238.86 M134.62 232.2 C138.52 231.83 138.48 231.84 140.69 231.43 C141.58 231.27 142.79 231.07 143.38 230.99 C143.96 230.91 144.98 230.72 145.64 230.55 C146.3 230.39 147.44 230.14 148.18 230 C148.91 229.85 149.67 229.68 149.85 229.61 C150.04 229.54 150.92 229.29 151.81 229.05 C153.53 228.6 156.1 227.81 158.19 227.08 C165.15 224.66 171.44 221.66 178.75 217.26 C182.27 215.14 183.84 214.05 187.88 210.9 C188.53 210.39 189.42 209.8 189.85 209.59 L190.64 209.22 L191.16 209.3 C191.72 209.39 192.8 209.7 195.38 210.5 C197.95 211.3 200.08 211.95 201.94 212.5 C202.9 212.78 204.31 213.21 205.06 213.44 C208.68 214.57 208.86 214.5 210.89 211.09 C211.59 209.9 212.57 208.26 213.06 207.44 C213.55 206.61 214.18 205.54 214.46 205.06 C214.93 204.25 216.63 201.33 217.55 199.75 C217.77 199.37 218.2 198.64 218.49 198.12 C219.08 197.11 219.28 196.76 220.94 193.94 C221.54 192.91 222.26 191.67 222.54 191.19 C222.82 190.71 223.25 189.97 223.5 189.56 C223.75 189.15 224.32 188.18 224.76 187.41 C225.8 185.57 226.35 184.62 226.94 183.62 C227.2 183.18 227.62 182.45 227.88 182 C228.13 181.55 228.64 180.68 229 180.06 C229.37 179.44 229.85 178.61 230.08 178.22 C230.31 177.82 230.7 177.16 230.94 176.75 C231.18 176.34 231.56 175.68 231.79 175.28 C232.02 174.89 232.53 174 232.94 173.31 C234.23 171.1 234.53 170.58 235.04 169.69 C235.31 169.21 235.74 168.46 235.99 168.04 C237.06 166.2 237.35 165.65 237.56 165.09 L237.78 164.5 L237.57 163.94 L237.36 163.38 L236 162.22 C234.59 161.01 233.35 159.97 230.49 157.6 C223.3 151.64 223.71 152.27 224.43 148.35 C224.75 146.62 224.82 146.1 225.26 141.69 L225.53 139.06 L225.59 135 C225.68 129.43 225.16 121.3 224.51 117.88 C224.37 117.15 224.14 115.8 224 114.88 C223.86 113.95 223.64 112.8 223.51 112.31 C223.37 111.83 223.15 110.83 223 110.08 C222.85 109.33 222.65 108.49 222.54 108.2 C222.44 107.92 222.25 107.21 222.12 106.62 C221.77 105.13 219.89 99.23 219.45 98.24 C219.34 98.01 219.05 97.28 218.81 96.62 C217.16 92.27 214.28 86.31 212 82.5 C211.74 82.05 211.32 81.35 211.08 80.94 C209.69 78.54 205.26 72.26 203.36 70 C198.39 64.06 192.59 58.29 188.29 55 C187.47 54.37 184.42 52.07 183.81 51.61 C182.36 50.53 178.22 47.85 176.23 46.69 C176 46.56 175.39 46.2 174.88 45.9 C173.7 45.2 168.38 42.48 167.12 41.94 C166.61 41.71 165.71 41.32 165.12 41.07 C164.54 40.82 163.89 40.54 163.69 40.44 C163.48 40.35 162.95 40.13 162.5 39.96 C162.05 39.79 161.21 39.43 160.62 39.16 L159.55 38.66 L159.17 38.21 C158.7 37.63 158.33 36.59 157.95 34.75 C157.79 33.96 157.51 32.72 157.33 32 C156.87 30.13 156.55 28.77 156.18 27.12 C156 26.33 155.74 25.27 155.61 24.75 C155.48 24.23 155.25 23.28 155.11 22.62 C154.97 21.97 154.74 21.19 154.6 20.89 L154.34 20.34 L153.76 20.08 L153.19 19.82 L134.81 19.72 C124.71 19.67 112.08 19.64 106.75 19.66 L97.06 19.69 L96.6 19.9 C95.74 20.29 95.41 21.13 95 23.97 C94.85 24.98 94.62 26.29 94.49 26.87 C94.35 27.45 94.13 28.69 93.99 29.62 C93.85 30.55 93.63 31.79 93.5 32.37 C93.36 32.96 93.14 34.18 93 35.09 C92.63 37.55 92.11 38.3 90.33 38.92 C89.47 39.22 88.36 39.65 86.12 40.58 C79.5 43.33 71.91 47.57 66.3 51.66 C59.61 56.54 53.05 62.53 48.77 67.69 C48.26 68.31 47.54 69.15 47.19 69.56 C45.85 71.12 42.77 75.3 40.76 78.31 C38.32 81.96 34.44 89.17 32.87 93 C32.71 93.38 32.53 93.75 32.48 93.83 C32.42 93.9 32.24 94.36 32.08 94.84 C31.91 95.31 31.69 95.88 31.57 96.11 C31.28 96.67 29.81 100.76 29.24 102.62 C28.34 105.49 27.22 109.6 27.06 110.56 C27.01 110.84 26.81 111.77 26.62 112.62 C26.42 113.48 26.17 114.78 26.07 115.5 C25.96 116.22 25.71 117.83 25.51 119.06 C24.35 126.12 24.35 141.98 25.51 147.6 C25.64 148.25 25.75 149.18 25.75 149.68 L25.75 150.58 L25.34 151.15 C25.12 151.46 23.95 152.64 22.74 153.76 C11.6 164.15 12.38 163.35 12.38 164.31 L12.38 164.81 L12.92 165.81 C13.46 166.82 14.05 167.86 14.94 169.38 C15.2 169.82 15.62 170.55 15.88 171 C16.13 171.45 16.64 172.32 17 172.94 C17.62 174 17.9 174.46 18.92 176.22 C19.6 177.4 20.73 179.34 21.66 180.94 C22.51 182.4 22.99 183.23 23.98 184.97 C24.24 185.43 25.04 186.8 25.74 188 C26.45 189.2 27.26 190.58 27.54 191.06 C27.82 191.54 28.28 192.33 28.56 192.81 C29.04 193.62 29.45 194.32 30.58 196.28 C30.81 196.68 31.19 197.32 31.42 197.72 C32.55 199.68 32.96 200.38 33.44 201.19 C33.72 201.67 34.18 202.46 34.46 202.94 C34.74 203.42 35.55 204.8 36.26 206 C36.96 207.2 37.75 208.55 38 209 C38.25 209.45 38.77 210.32 39.15 210.94 C39.53 211.56 39.93 212.23 40.04 212.44 C40.91 214.16 41.74 214.26 45 213.07 C46.07 212.68 47.39 212.19 47.94 212 C48.49 211.8 49.64 211.38 50.5 211.06 C56.58 208.81 57.58 208.48 58.31 208.47 L58.94 208.45 L59.44 208.72 C59.71 208.86 60.42 209.35 61 209.8 C66.21 213.84 69.38 216.02 73.94 218.72 C76.98 220.52 80.86 222.52 84.12 223.97 C84.5 224.13 84.98 224.35 85.19 224.44 C87.13 225.34 92.21 227.24 94.38 227.88 C94.82 228.02 95.72 228.29 96.38 228.49 C102.72 230.47 111.28 231.96 119.31 232.5 C120.14 232.56 123.15 232.58 126 232.56 L131.19 232.53 L134.62 232.2 M119.82 202.87 C118.99 202.81 117.39 202.62 116.25 202.45 C115.12 202.28 113.56 202.05 112.79 201.94 C112.01 201.83 111 201.63 110.54 201.5 C110.07 201.38 109.21 201.18 108.62 201.07 C107.1 200.77 104.17 199.9 101.69 199.03 C99.33 198.19 97.24 197.33 95.09 196.33 C94.56 196.08 94.09 195.88 94.06 195.88 C94 195.88 89.87 193.66 88.81 193.06 C82.04 189.22 74.3 182.36 68.9 175.41 C68.21 174.52 67.44 173.61 67.18 173.39 L66.71 172.97 L66.01 173.02 L65.31 173.08 L64 173.81 C63.28 174.21 62.29 174.77 61.81 175.04 C61.33 175.31 60.52 175.77 60 176.06 C59.48 176.35 58.53 176.89 57.88 177.26 L56.69 177.92 L56.02 177.93 L55.35 177.94 L54.86 177.38 C54.36 176.8 53.07 174.66 52.26 173.1 L51.81 172.22 L51.81 171.7 L51.81 171.19 L52.1 170.79 C52.36 170.42 52.81 170.12 55.81 168.37 C56.36 168.05 57.66 167.29 58.69 166.68 C59.72 166.08 60.78 165.36 61.05 165.08 L61.53 164.59 L61.47 164.01 C61.41 163.43 61.06 162.51 59.9 159.88 C58.3 156.25 56.54 150.68 55.93 147.31 C55.82 146.69 55.62 145.74 55.49 145.19 C55.36 144.64 55.07 142.58 54.85 140.62 L54.45 137.06 L54.45 132.88 L54.45 128.69 L54.79 125.38 C54.98 123.55 55.25 121.53 55.39 120.88 C55.53 120.22 55.73 119.21 55.84 118.62 C56.31 116.06 57.6 111.45 58.45 109.31 C58.61 108.9 58.91 108.11 59.11 107.56 C60.11 104.79 62.12 100.61 64.08 97.22 C68.09 90.26 74.99 82.31 80.93 77.81 C81.2 77.6 81.7 77.22 82.05 76.95 C83.08 76.15 85.49 74.47 86.63 73.75 C87.21 73.39 87.91 72.95 88.19 72.77 C90.26 71.45 95.19 68.96 98 67.81 C100.27 66.88 105.74 65 106.18 65 C106.27 65 106.94 64.83 107.67 64.62 C108.85 64.28 110.53 63.93 113.88 63.32 C114.39 63.22 115.74 63.05 116.87 62.94 C119.45 62.68 119.99 62.47 120.48 61.56 L120.68 61.19 L120.75 56.85 L120.81 52.52 L121.07 52.17 C121.21 51.97 121.52 51.71 121.76 51.59 L122.19 51.38 L125.06 51.38 L127.94 51.38 L128.37 51.59 C128.6 51.71 128.91 51.97 129.05 52.17 L129.31 52.52 L129.38 56.79 L129.45 61.06 L129.65 61.51 C130.07 62.47 130.6 62.67 133.44 62.94 C138.92 63.46 146.24 65.33 151.6 67.58 C152.31 67.88 152.92 68.12 152.96 68.13 C153.04 68.13 153.39 68.29 156 69.54 C162.05 72.43 167.49 76.08 172.62 80.7 C175.23 83.03 178.71 86.73 180.5 89.05 C180.81 89.46 181.21 89.96 181.38 90.17 C184.51 93.94 188.89 101.77 190.95 107.25 C191.12 107.7 191.39 108.4 191.56 108.81 C192.26 110.59 193.49 114.79 193.99 117.12 C194.19 118.05 194.44 119.15 194.55 119.57 C194.66 119.99 194.96 121.93 195.21 123.88 L195.68 127.44 L195.69 132.56 L195.69 137.69 L195.34 140.44 C195.15 141.95 194.93 143.61 194.87 144.12 C194.8 144.64 194.61 145.65 194.44 146.38 C194.28 147.1 194 148.33 193.83 149.12 C193.45 150.82 193.18 151.77 192.35 154.38 C191.56 156.87 190.21 160.33 189.43 161.89 C189.27 162.21 189.07 162.73 188.99 163.05 L188.84 163.63 L189.05 164.18 L189.26 164.73 L190.35 165.42 C190.95 165.8 191.66 166.24 191.94 166.41 C192.75 166.89 194.74 168.04 195.75 168.62 C198.26 170.06 198.63 170.4 198.62 171.27 L198.62 171.81 L198.08 172.81 C197.33 174.2 196.46 175.7 195.97 176.43 L195.56 177.04 L195 177.35 L194.44 177.66 L193.67 177.35 C192.94 177.05 191.31 176.16 187.83 174.15 C185.06 172.55 184.49 172.35 183.7 172.67 C183.28 172.85 183.08 173.07 180.52 176.31 C173.36 185.38 164.58 192.12 153.44 197.09 C150.2 198.53 145.87 200.01 142.5 200.82 C141.78 201 140.62 201.28 139.93 201.45 C138.76 201.73 135.42 202.27 132.12 202.7 L130.69 202.89 L126 202.93 C123.42 202.96 120.64 202.93 119.82 202.87 M130.31 189.87 C131.13 189.79 132.26 189.65 132.81 189.55 C133.36 189.45 134.54 189.26 135.44 189.12 C136.33 188.98 137.37 188.79 137.75 188.68 C138.13 188.58 138.92 188.38 139.5 188.24 C141.5 187.75 146.15 186.17 147.5 185.53 C147.81 185.38 148.81 184.92 149.73 184.5 C151.25 183.8 153.8 182.48 154.88 181.84 C155.63 181.38 158.17 179.72 158.62 179.37 C158.87 179.19 159.51 178.71 160.06 178.3 C164.46 175.06 171.5 167.63 171.72 166.01 L171.78 165.53 L171.26 164.97 C170.98 164.66 170.43 164.23 170.03 164.01 C169.64 163.79 168.78 163.3 168.12 162.91 C166.18 161.76 164.16 160.58 162.44 159.59 C161.54 159.07 159.91 158.13 158.81 157.49 C157.71 156.86 156.42 156.11 155.94 155.83 C154.22 154.84 152.97 154.25 152.61 154.25 L152.25 154.25 L151.76 154.69 C151.34 155.08 150.73 156.03 148.58 159.73 C148.36 160.1 148.02 160.59 147.81 160.83 L147.44 161.26 L146.96 161.34 L146.49 161.41 L145.9 160.79 C145.58 160.45 144.98 159.64 144.57 158.99 C144.16 158.34 143.36 157.11 142.81 156.25 C142.25 155.39 141.39 154.07 140.9 153.31 C140.41 152.56 139.54 151.22 138.97 150.35 C138.05 148.93 137.27 147.72 135.56 145.05 C134.81 143.87 133.18 141.34 132.31 140 C131.08 138.1 130.86 137.68 130.84 137.13 L130.82 136.62 L131.04 136.41 L131.26 136.19 L133.7 136.21 C135.03 136.23 137.97 136.35 140.22 136.49 C142.47 136.63 147.21 136.86 150.75 137 C159.42 137.33 159.63 137.35 160.21 137.89 L160.5 138.17 L160.5 138.53 C160.5 138.95 159.81 140.43 158.88 142 C156.57 145.89 156.62 146.12 160 148.07 C160.38 148.28 161.42 148.89 162.31 149.4 C163.21 149.92 165.34 151.14 167.06 152.12 C168.78 153.11 170.55 154.12 171 154.37 C171.45 154.63 172.21 155.06 172.69 155.34 C173.17 155.61 173.96 156.07 174.45 156.35 C174.94 156.63 175.58 156.92 175.88 156.99 L176.42 157.11 L176.8 156.95 C177.56 156.62 177.84 156.12 179.03 153 C180.21 149.88 181.69 144.58 181.93 142.62 C181.97 142.32 182.15 140.99 182.34 139.69 L182.69 137.31 L182.68 132.75 L182.68 128.19 L182.22 124.94 C181.96 123.15 181.65 121.29 181.51 120.81 C181.38 120.33 181.18 119.49 181.06 118.94 C180.65 116.99 179.39 113.17 178.48 111.09 C178.22 110.49 178 109.96 178 109.91 C178 109.75 175.85 105.47 175.15 104.25 C170.95 96.86 164.39 89.88 157.17 85.11 C151.2 81.17 144.34 78.2 138.12 76.88 C137.2 76.68 136.04 76.43 135.56 76.32 C132.76 75.71 130.65 75.66 130.01 76.2 L129.64 76.51 L129.5 77.17 L129.36 77.84 L129.4 88.45 L129.44 99.06 L129.7 99.55 L129.95 100.05 L130.44 100.3 L130.93 100.55 L134.43 100.63 C138.66 100.72 138.95 100.81 138.91 101.91 L138.89 102.41 L138.11 103.92 C137.69 104.76 137.02 106.06 136.62 106.81 C136.23 107.57 135.41 109.14 134.81 110.31 C134.21 111.48 133.54 112.78 133.31 113.19 C132.92 113.91 132.07 115.55 129.72 120.12 C129.1 121.33 128.55 122.37 128.5 122.44 C128.45 122.51 128.02 123.32 127.56 124.25 C127.1 125.18 126.5 126.23 126.23 126.59 L125.74 127.25 L125.4 127.25 C125.2 127.25 124.89 127.1 124.66 126.91 L124.27 126.56 L122.64 123.46 C121.74 121.76 121 120.34 121 120.31 C121 120.28 120.56 119.42 120.02 118.41 C119.1 116.68 118.17 114.89 115.91 110.5 C115.39 109.5 114.73 108.24 114.44 107.69 C112.86 104.72 111.87 102.72 111.74 102.21 L111.6 101.63 L111.8 101.31 C112.15 100.78 112.52 100.72 115.95 100.63 L119.21 100.54 L119.7 100.29 C119.97 100.15 120.3 99.85 120.44 99.61 L120.69 99.19 L120.72 88.51 L120.76 77.83 L120.62 77.17 L120.48 76.51 L120.11 76.2 C119.43 75.62 117.04 75.72 114 76.45 C113.28 76.62 112.24 76.85 111.69 76.95 C111.14 77.05 110.27 77.27 109.75 77.44 C109.23 77.6 108.33 77.88 107.75 78.04 C105.96 78.56 103.03 79.69 100.98 80.67 C100.45 80.92 99.99 81.13 99.95 81.12 C99.61 81.12 95.2 83.66 92.81 85.23 C82.34 92.12 73.42 104.01 70.07 115.56 C69.91 116.11 69.64 117.01 69.47 117.56 C69.29 118.11 69.06 119.07 68.94 119.69 C68.83 120.31 68.63 121.21 68.5 121.69 C68.23 122.69 68.11 123.48 67.73 126.88 L67.45 129.31 L67.45 132.69 L67.45 136.06 L67.79 139.06 C67.98 140.71 68.22 142.46 68.33 142.94 C68.43 143.42 68.67 144.55 68.86 145.44 C69.19 146.97 69.39 147.71 70.17 150.19 C71.03 152.95 72.27 155.96 72.9 156.84 L73.33 157.44 L73.84 157.48 C74.54 157.53 75.57 157.05 78.38 155.38 C78.68 155.19 79.35 154.81 79.84 154.52 C80.34 154.23 81.13 153.78 81.59 153.52 C82.69 152.88 84.97 151.58 86 151 C87.1 150.37 88.44 149.61 89.53 148.98 C90.03 148.7 90.75 148.29 91.13 148.07 C92.25 147.45 92.86 146.97 93.07 146.53 L93.26 146.13 L93.18 145.66 C93.08 145.12 92.77 144.53 90.73 141 C89.96 139.67 89.75 139.15 89.75 138.55 L89.75 138.14 L90.07 137.89 C90.64 137.44 92.08 137.31 98.75 137.06 C103.41 136.9 107.08 136.73 110.81 136.5 C113.01 136.37 115.57 136.23 116.51 136.18 L118.2 136.1 L118.72 136.24 L119.23 136.38 L119.33 136.66 C119.54 137.32 119.31 137.95 118.24 139.56 C117.93 140.04 117.34 140.94 116.94 141.56 C116.54 142.18 115.97 143.05 115.69 143.5 C115.4 143.95 114.69 145.04 114.11 145.94 C113.52 146.83 112.47 148.46 111.76 149.56 C111.06 150.66 109.8 152.62 108.96 153.91 C108.12 155.2 106.85 157.17 106.14 158.29 C103.4 162.56 103.11 162.54 100.5 157.87 C99.74 156.5 99.05 155.47 98.67 155.11 L98.35 154.81 L97.77 154.81 L97.19 154.82 L96.5 155.15 C96.12 155.34 95.42 155.73 94.94 156.02 C94.46 156.3 93.67 156.76 93.19 157.04 C92.71 157.31 91.95 157.74 91.5 158 C90.44 158.61 89.08 159.38 88.03 159.98 C86.23 161 84.41 162.05 83.75 162.43 C83.37 162.65 82.64 163.07 82.12 163.37 C81.61 163.67 80.72 164.2 80.15 164.55 L79.1 165.19 L78.91 165.55 L78.72 165.92 L78.79 166.41 C79.01 168.07 85.57 174.93 90.4 178.54 C95.96 182.69 103.86 186.55 109.75 187.99 C110.27 188.12 111.22 188.36 111.88 188.54 C112.53 188.72 113.51 188.92 114.06 189 C114.61 189.08 115.82 189.28 116.75 189.45 C119.66 189.97 126.63 190.19 130.31 189.87" fill="url(#fdNeon)" fill-rule="evenodd" filter="url(#fdThin)"/>
+              </svg>
+            </span>
+            <span class="fd-kicker-text"><b>SCP FOUNDATION</b><i>基金会档案 / INTERNAL USE ONLY</i></span>
+          </div>
+          <h2>控制。<span class="fd-red">收容。</span>保护。</h2>
+          <p class="fd-lede">这里存放 SCP 基金会对外不可公开的异常档案索引。仅限授权人员查阅；任何复制、外传或未经许可的访问都将被记录。</p>
+          <div class="fd-actions">
+            <a class="btn primary" href="https://scp-wiki-cn.wikidot.com/" target="_blank" rel="noopener">进入基金会中文分部 ↗</a>
+            <a class="btn" href="#fd-archive">查看档案 →</a>
+          </div>
+        </div>
+        <aside class="fd-aside" aria-label="基金会栏目信息">
+          <span class="fd-aside-k">ARCHIVE / 05 · LEVEL 4</span>
+          <b>05</b>
+          <span class="fd-aside-t">篇异常档案</span>
+          <div class="fd-aside-tags">
+            <span>主站 · 2</span>
+            <span>中文分部 · 2</span>
+            <span>指令 · 1</span>
+          </div>
+          <a class="fd-aside-link" href="https://scp-wiki-cn.wikidot.com/" target="_blank" rel="noopener"><i>scp-wiki-cn.wikidot.com ↗</i></a>
+        </aside>
+      </div>
+      <div class="fd-hero-bottom">
+        <span>FILE NO. SCP-LS-001 / FOUNDATION LIAISON ARCHIVE</span>
+        <span>UNAUTHORIZED DISCLOSURE IS PROHIBITED</span>
+        <span class="fd-clearance">LEVEL 4</span>
+      </div>
+    </article>
+
+    <article class="card fd-manifesto">
+      <div class="fd-manifesto-top">
+        <span>MANIFESTO / 001</span>
+        <span>CLASSIFIED · LEVEL 4</span>
+      </div>
+      <h3>在黑暗中，替他们守住一个普通的世界。</h3>
+      <div class="fd-manifesto-body">
+        <p class="fd-manifesto-lead">人类到如今已经繁衍了 250000 年，只有最近的 4000 年是有意义的。</p>
+        <p>所以，我们在将近 250000 年中在干嘛？我们躲在山洞中，围坐在小小的篝火边，畏惧那些我们不懂得的事物——那些关于太阳如何升起的解释，那些人头鸟身的怪物，那些有生命的石头。所以我们称他们为“神”和“恶魔”，并向他们祈求宽恕和祈祷拯救。</p>
+        <p>之后，他们的数量在减少，我们的数量在增加。当我们恐惧的事物越来越少，我们开始更理智的看待这个世界。然而，不能解释的事物并没有消失，好像宇宙故意要表现出荒谬与不可思议一样。</p>
+        <p>人类不能再生活在恐惧中。没有东西能保护我们，我们必须保护我们自己。当其他人在阳光下生活时，我们必须在阴影中和它们战斗，并防止它们暴露在大众眼中，这样其他人才能生活在一个理智的，普通的世界中。</p>
+        <p class="fd-manifesto-final">我们控制，我们收容，我们保护。</p>
+      </div>
+      <div class="fd-manifesto-sign">
+        <span>— SCP FOUNDATION</span>
+        <span>内部宣言 / 仅限授权人员</span>
+      </div>
+    </article>
+
+    <div class="fd-ribbon" role="note">
+      <span>RESTRICTED ACCESS</span>
+      <span>05 FILES · DO NOT DUPLICATE</span>
+      <span>LEVEL 4</span>
+    </div>
+
+    <div class="fd-head" id="fd-archive">
+      <div class="fd-head-copy">
+        <span class="fd-mini">CLASSIFIED INDEX / 05</span>
+        <h3>异常档案</h3>
+      </div>
+      <p class="fd-source-note">仅限 LEVEL 4 及以上人员查阅。访问记录会被保存，复制与外传均被禁止。</p>
+    </div>
+
+    <div class="fd-grid">
+      <a class="fd-item" href="https://scp-wiki-cn.wikidot.com/scp-096" target="_blank" rel="noopener">
+        <div class="fd-code"><span>ITEM #</span><b>096</b><span class="fd-object euc">Euclid</span></div>
+        <span class="fd-title">SCP-096<small>“羞涩的人”</small></span>
+        <span class="fd-note">约 2.38 米高的人形实体。任何看到它脸的人都会触发它的悲伤状态，随后被它追杀。</span>
+        <span class="fd-go">阅读档案 →</span>
+      </a>
+
+      <a class="fd-item" href="https://scp-wiki-cn.wikidot.com/scp-173" target="_blank" rel="noopener">
+        <div class="fd-code"><span>ITEM #</span><b>173</b><span class="fd-object euc">Euclid</span></div>
+        <span class="fd-title">SCP-173<small>雕像</small></span>
+        <span class="fd-note">混凝土与钢筋构成的雕塑。视线一旦中断它就会移动，攻击方式是折断头骨底处的颈部。</span>
+        <span class="fd-go">阅读档案 →</span>
+      </a>
+
+      <a class="fd-item" href="https://scp-wiki-cn.wikidot.com/scp-cn-1355" target="_blank" rel="noopener">
+        <div class="fd-code"><span>ITEM #</span><b>CN-1355</b><span class="fd-object cn">CN</span></div>
+        <span class="fd-title">SCP-CN-1355<small>我去，是洛天依</small></span>
+        <span class="fd-note">一份以“洛天依”为关键词的中文分部档案，访问记录从一段终端式对话开始。</span>
+        <span class="fd-go">阅读档案 →</span>
+      </a>
+
+      <a class="fd-item" href="https://scp-wiki-cn.wikidot.com/scp-cn-3939" target="_blank" rel="noopener">
+        <div class="fd-code"><span>ITEM #</span><b>CN-3939</b><span class="fd-object cn">CN</span></div>
+        <span class="fd-title">SCP-CN-3939<small>登神！初音未来！</small></span>
+        <span class="fd-note">中文分部第 3939 号条目。编号、现实变化，以及一句看似随意的“公主殿下”。</span>
+        <span class="fd-go">阅读档案 →</span>
+      </a>
+
+      <a class="fd-item fd-item-wide" href="https://scp-wiki-cn.wikidot.com/scp-5000" target="_blank" rel="noopener">
+        <div class="fd-code"><span>ITEM #</span><b>5000</b><span class="fd-object o5">O5 指令</span></div>
+        <span class="fd-title">SCP-5000<small>为什么？</small></span>
+        <span class="fd-note">一份由 O5 议会一致通过后发布的指令。它没有请求任何人理解，只宣布了一个新的任务。</span>
+        <span class="fd-go">阅读档案 →</span>
+      </a>
+    </div>
+
+    <article class="card fd-feature" id="scp5000">
+      <span class="fd-feature-k">FEATURED ARCHIVE / SCP-5000</span>
+      <h3>此后将不会有进一步的通讯</h3>
+      <div class="fd-feature-body">
+        <p>以下信息经 O5 议会一致决定通过后撰写发布。</p>
+        <p>那些目前仍未注意到我们的存在的人，我们代表着一个称作 SCP 基金会的组织。我们之前的任务都是围绕着收容与研究异常物体、实体以及其它各种各样的现象展开的。上百年以来，这些任务一直都是我们组织的工作重点。</p>
+        <p>由于出现了超出我们控制的情况，此指令现已更改。我们的新任务将为灭除全人类。</p>
+        <p class="fd-feature-line">此后将不会有进一步的通讯。</p>
+      </div>
+      <div class="fd-feature-foot">
+        <span class="mono">SCP-5000 / 档案摘录</span>
+        <a href="https://scp-wiki-cn.wikidot.com/scp-5000" target="_blank" rel="noopener">阅读完整文档 ↗</a>
+      </div>
+    </article>
+
+    <div class="fd-foot">
+      <div class="fd-license">
+        <span class="fd-license-badge">CC BY-SA 3.0</span>
+        <span>以上链接均指向 SCP 基金会外部站点；内容与版权归基金会及其作者所有。本站仅作档案索引。</span>
+      </div>
+      <a href="https://scp-wiki-cn.wikidot.com/" target="_blank" rel="noopener">基金会中文分部 ↗</a>
     </div>
   </section>
 
