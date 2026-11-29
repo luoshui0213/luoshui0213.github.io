@@ -278,6 +278,11 @@
             text-shadow: 0 0 5px rgba(0, 255, 106, 0.24);
         }
 
+        /* 打字期间关掉文字发光：手机 WebView 上逐帧重绘发光很吃 CPU */
+        .text-flow.is-typing {
+            text-shadow: none;
+        }
+
         /* 光标 */
         .caret {
             display: inline-block;
@@ -625,7 +630,7 @@ SCP社区 <span id="countdown"></span></span>
                 frameGap = 55;
 
             function resize() {
-                const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.5 : 2);
                 W = window.innerWidth;
                 H = window.innerHeight;
                 canvas.width = Math.floor(W * dpr);
@@ -638,7 +643,7 @@ SCP社区 <span id="countdown"></span></span>
                 drops = new Array(cols).fill(0).map(() => Math.random() * -H / size);
                 ctx.font = size + 'px ' + FONT;
                 // 小屏降帧，省电
-                frameGap = W < 700 ? 80 : 55;
+                frameGap = W < 700 ? 110 : 55;
             }
 
             function column(i, bright) {
@@ -650,10 +655,24 @@ SCP社区 <span id="countdown"></span></span>
                 ctx.fillText(GLYPHS[(Math.random() * GLYPHS.length) | 0], i * size, y);
             }
 
+            /* 自适应降帧：设备跟不上就自动把背景刷得更稀，把算力留给正文 */
+            let fpsSamples = 0,
+                fpsSum = 0;
+
             function frame(ts) {
                 raf = requestAnimationFrame(frame);
                 if (ts - last < frameGap) return;
+                const gap = ts - last;
                 last = ts;
+                fpsSum += gap;
+                if (++fpsSamples >= 30) {
+                    const avg = fpsSum / fpsSamples;
+                    fpsSamples = 0;
+                    fpsSum = 0;
+                    if (avg > frameGap * 2.4 && frameGap < 260) {
+                        frameGap = Math.min(260, Math.round(frameGap * 1.6));
+                    }
+                }
                 ctx.fillStyle = 'rgba(0,0,0,0.12)';
                 ctx.fillRect(0, 0, W, H);
                 for (let i = 0; i < cols; i++) {
@@ -768,56 +787,109 @@ SCP-LS-001
             }
 
             /* ---------- 输出区滚动 ---------- */
-            function scrollToEnd() {
-                el.scroller.scrollTop = el.scroller.scrollHeight;
+            let maskOn = false;
+
+            function scrollToEnd(force) {
+                const s = el.scroller;
+                const max = s.scrollHeight - s.clientHeight;
+                // 只有本来就跟在底部（或强制）才跟随，避免每帧写 scrollTop 触发同步布局
+                if (force || s.scrollTop >= max - 4) s.scrollTop = max;
                 syncMask();
             }
 
             function syncMask() {
-                el.terminal.classList.toggle('is-scrolled', el.scroller.scrollTop > 6);
+                const on = el.scroller.scrollTop > 6;
+                if (on === maskOn) return; /* 状态没变就不动 class，省一次样式重算 */
+                maskOn = on;
+                el.terminal.classList.toggle('is-scrolled', on);
             }
 
             el.scroller.addEventListener('scroll', syncMask, { passive: true });
 
-            /* ---------- 打字 ---------- */
-            function typeNext() {
+            /* ---------- 打字 ----------
+               按「时间预算」推进，而不是给每个字符挂一个 setTimeout：
+               慢设备上每帧只补该补的字符数，速度稳定，且每帧最多写一次 DOM。 */
+            function charCost(ch) {
+                if (ch === '\n') return LINE_DELAY;
+                if (ch === '█' || ch === '░' || ch === '▓' || ch === '▒') return BAR_DELAY;
+                return TYPE_SPEED;
+            }
+
+            let rafTyping = null;
+            let clock = 0;
+            let budget = 0;
+
+            function typeTick(ts) {
                 if (!typing) return;
+                if (!clock) clock = ts;
+                let dt = ts - clock;
+                clock = ts;
+                if (dt > 160) dt = 160; /* 切后台回来不一次刷完全文 */
+                budget += dt;
+
+                let add = '';
+                while (index < hackText.length) {
+                    const ch = hackText.charAt(index);
+                    const cost = charCost(ch);
+                    if (add && budget < cost) break;
+                    budget -= cost;
+                    add += ch;
+                    index++;
+                }
+
+                if (add) {
+                    el.content.textContent += add;
+                    scrollToEnd();
+                }
+
                 if (index >= hackText.length) {
                     finishTyping();
                     return;
                 }
-                const ch = hackText.charAt(index++);
-                el.content.textContent += ch;
-                scrollToEnd();
+                rafTyping = requestAnimationFrame(typeTick);
+            }
 
-                let delay = TYPE_SPEED;
-                if (ch === '\n') delay = LINE_DELAY;
-                if (ch === '█' || ch === '░' || ch === '▓' || ch === '▒') delay = BAR_DELAY;
-
-                setTimeout(typeNext, delay);
+            function startTyping() {
+                if (!typing) return;
+                if (TYPE_SPEED <= 0) {
+                    index = hackText.length;
+                    el.content.textContent = hackText;
+                    finishTyping();
+                    return;
+                }
+                el.content.classList.add('is-typing');
+                clock = 0;
+                budget = 0;
+                rafTyping = requestAnimationFrame(typeTick);
             }
 
             /* 点击 / 回车可跳过打字 */
             function skipTyping() {
                 if (!typing) return;
                 typing = false;
+                if (rafTyping) cancelAnimationFrame(rafTyping);
+                rafTyping = null;
                 index = hackText.length;
                 el.content.textContent = hackText;
+                el.content.classList.remove('is-typing');
                 el.caret.classList.add('done');
-                scrollToEnd();
+                scrollToEnd(true);
                 showOptions();
             }
 
             function finishTyping() {
                 typing = false;
+                if (rafTyping) cancelAnimationFrame(rafTyping);
+                rafTyping = null;
+                el.content.classList.remove('is-typing');
                 el.caret.classList.add('done');
                 setTimeout(showOptions, reduce ? 0 : 320);
             }
 
             function showOptions() {
                 el.options.hidden = false;
-                scrollToEnd();
-                setTimeout(scrollToEnd, 120);
+                scrollToEnd(true);
+                setTimeout(function () { scrollToEnd(true); }, 120);
                 beep();
                 startCountdown();
             }
@@ -994,10 +1066,9 @@ SCP-LS-001
             if (hasReturned()) {
                 showFinalState({});
             } else {
-                setTimeout(typeNext, reduce ? 0 : 420);
+                setTimeout(startTyping, reduce ? 0 : 420);
             }
         })();
     </script>
-    <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"0656c346772f424ca931eea5ce76d686","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
