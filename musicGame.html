@@ -180,6 +180,16 @@ input[type=range]{width:130px;accent-color:var(--theme)}
 #pauseLayer button{display:block;width:100%;margin:9px 0;padding:13px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:15px}
 #pauseLayer button.go{background:var(--theme);color:#111;border-color:var(--theme);font-weight:600}
 
+#failPanel{position:fixed;top:0;right:0;bottom:0;left:0;z-index:9100;display:none;align-items:center;justify-content:center;background:rgba(4,4,8,.9);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:18px}
+#failPanel.show{display:flex}
+#failPanel .box{background:var(--panel);border:1px solid var(--border);border-radius:18px;padding:20px;width:min(88vw,330px);box-shadow:0 10px 32px rgba(0,0,0,.55)}
+#failPanel h3{color:var(--gold);margin:0 0 10px;font-size:16px;font-weight:600;line-height:1.4;word-break:break-all}
+#failPanel .lead{color:var(--gray);font-size:12px;line-height:1.6;margin:0 0 14px}
+#failPanel button{display:block;width:100%;margin:0 0 9px;padding:12px;border-radius:12px;background:var(--panel2);border:1px solid var(--border);color:var(--text);font-size:14px;touch-action:manipulation}
+#failPanel button.go{background:var(--theme);color:#111;border-color:var(--theme);font-weight:600}
+#failPanel button.ghost{background:transparent;color:var(--gray);border-color:transparent;margin-bottom:0}
+#failPanel .fphint{color:#e7cf9a;font-size:11px;line-height:1.55;margin:0 0 14px;padding:8px 9px;border-radius:9px;background:rgba(248,208,120,.07);border:1px solid rgba(248,208,120,.18)}
+
 #resumeOverlay{position:fixed;top:0;right:0;bottom:0;left:0;z-index:8900;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(0,0,0,.58);pointer-events:none;color:#fff;backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
 #resumeOverlay.show{display:flex}
 #resumeOverlay .num{font-size:120px;font-weight:800;color:#fff;text-shadow:0 6px 36px rgba(176,132,255,1),0 0 70px rgba(248,208,120,.7);line-height:1;animation:cntPulse .5s ease-out}
@@ -516,6 +526,16 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
   <button class="go" id="resumeBtn">继续</button>
   <button id="rebaseBtn">偏移归零</button>
   <button id="quitBtn">退出重选</button>
+</div></div>
+
+<div id="failPanel"><div class="box">
+  <h3 id="fpTitle">这首没加载出来</h3>
+  <p class="lead">当前浏览器或网络可能拦掉了第三方解析。可以重试，或把直链复制到系统浏览器 / 下载页手动播。</p>
+  <p class="fphint" id="fpHint">提示：UC、vivo 等浏览器请先关闭「云加速 / 省流量」再重试。</p>
+  <button class="go" id="fpRetry">重试一次</button>
+  <button id="fpCopy">复制直链</button>
+  <button id="fpOpenSrc">打开歌曲下载页</button>
+  <button class="ghost" id="fpClose">关闭</button>
 </div></div>
 
 <div id="resumeOverlay"><div class="num" id="resumeNum">3</div><div class="tip">即将开始 · 请准备</div></div>
@@ -987,6 +1007,38 @@ function updateVisualLayers(){
   bgEl.classList.toggle("on", S.showMv && bgMode === "extra");
 }
 
+/* ---- 加载失败兜底：复制直链 / 打开下载页 / 重试 ---- */
+let lastFail = { url: "", title: "" };
+function srcPageOf(u){
+  try{
+    const q = (u.split("?")[1] || "");
+    const m = /(?:^|&)url=([^&]+)/.exec(q);
+    return m ? decodeURIComponent(m[1]) : "";
+  }catch(e){ return ""; }
+}
+function copyText(t){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    return navigator.clipboard.writeText(t);
+  }
+  return new Promise((res, rej) => {
+    try{
+      const ta = document.createElement("textarea");
+      ta.value = t; ta.setAttribute("readonly", "");
+      ta.style.cssText = "position:fixed;top:0;left:0;opacity:0";
+      document.body.appendChild(ta); ta.select();
+      const ok = document.execCommand("copy");
+      ta.remove();
+      ok ? res() : rej(new Error("copy failed"));
+    }catch(e){ rej(e); }
+  });
+}
+function showLoadFail(title, parserUrl){
+  lastFail = { url: parserUrl || "", title: title || "" };
+  $("fpTitle").textContent = title ? ("「" + title + "」没加载出来") : "这首没加载出来";
+  $("failPanel").classList.add("show");
+}
+function hideLoadFail(){ $("failPanel").classList.remove("show"); }
+
 async function loadRemote(url, title, withMv){
   const token = ++loadToken;
   cancelAnalysis();
@@ -1014,7 +1066,7 @@ async function loadRemote(url, title, withMv){
       }catch(e2){
         if(token !== loadToken) return false;
         setStatus("加载失败，请重试");
-        toast("该曲目加载失败，可能网络较慢，换个曲目或重试");
+        showLoadFail(title, url);
         return false;
       }
       if(token !== loadToken) return false;
@@ -1024,7 +1076,7 @@ async function loadRemote(url, title, withMv){
       return true;
     }
     setStatus("加载失败，请重试");
-    toast("该曲目加载失败，可能网络较慢，换个曲目或重试");
+    showLoadFail(title, url);
     return false;
   }
   if(token !== loadToken) return false;
@@ -3042,6 +3094,34 @@ function maybeFirstCalibration(){
 $("openTypes").addEventListener("click", () => $("typesPanel").classList.add("show"));
 $("typesClose").addEventListener("click", () => $("typesPanel").classList.remove("show"));
 $("startBtn").addEventListener("click", startGame);
+$("fpClose").addEventListener("click", hideLoadFail);
+$("fpRetry").addEventListener("click", () => {
+  const f = lastFail;
+  hideLoadFail();
+  if(f && f.url) loadRemote(f.url, f.title, true);
+});
+$("fpCopy").addEventListener("click", async () => {
+  const u = (lastFail && lastFail.url) || "";
+  if(!u){ toast("没有可复制的链接"); return; }
+  try{
+    await copyText(u);
+    toast("直链已复制，粘贴到系统浏览器即可", 3200);
+  }catch(e){
+    toast("复制失败，请长按下方地址手动复制", 2600);
+    const box = $("fpHint");
+    if(box){ box.textContent = u; box.style.wordBreak = "break-all"; box.style.userSelect = "all"; }
+  }
+});
+$("fpOpenSrc").addEventListener("click", () => {
+  const page = srcPageOf((lastFail && lastFail.url) || "");
+  if(!page){ toast("没有找到下载页地址"); return; }
+  let w = null;
+  try{ w = window.open(page, "_blank", "noopener"); }catch(e){}
+  if(!w){
+    try{ location.href = page; return; }catch(e){}
+    toast("打开失败，可复制直链在系统浏览器打开");
+  }
+});
 $("pauseBtn").addEventListener("click", togglePause);
 $("resumeBtn").addEventListener("click", togglePause);
 $("quitBtn").addEventListener("click", quitToSelect);
@@ -3154,5 +3234,6 @@ S.mode = "media";
   $("gamePage").classList.toggle("block", S.blockLongPress);
 })();
 </script>
+<script src="gh-counter.js" defer></script>
 </body>
 </html>
