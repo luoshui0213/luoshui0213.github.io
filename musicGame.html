@@ -367,7 +367,7 @@ body.lite #resultLayer .rgrade{filter:none !important}
 body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0) 28%,rgba(3,3,9,.42) 68%,rgba(3,3,9,.86) 100%)}
 </style>
 <script data-goatcounter="https://chinory.goatcounter.com/count"
-        async src="//gc.zgo.at/count.js"></script>
+        async src="count.js"></script>
 </head>
 <body>
 
@@ -955,6 +955,7 @@ function finalizeSource(kind, title, token){
   S.lrc = [];
   S.lrcIndex = -1;
   $("songTitle").textContent = S.title;
+  gcEvent("musicGame/song", "选曲 · " + S.title);
   updateVisualLayers();
 
   buildChart(null);
@@ -2485,8 +2486,18 @@ function sfxTick(level, lane, critical){
 function isPortrait(){
   return window.innerHeight > window.innerWidth;
 }
+/* ---- GoatCounter 事件埋点：统计脚本未加载时静默跳过 ---- */
+const DIFF_CN = { easy: "简单", normal: "普通", hard: "困难", insane: "疯狂" };
+function gcEvent(path, title){
+  try{
+    if(window.goatcounter && typeof window.goatcounter.count === "function")
+      window.goatcounter.count({ path: path, title: title, event: true });
+  }catch(e){}
+}
+
 function startGame(){
   if(!S.ready){ toast("请先选择音源"); return; }
+  gcEvent("musicGame/start", "开始游戏 · " + (DIFF_CN[S.difficulty] || S.difficulty) + " · " + S.lanes + "轨");
   if(IS_PHONE && isPortrait() && (S.lanes >= 5 || !S.landscapeHinted)){
     S.landscapeHinted = true;
     toast("手机建议横屏操作；竖屏 5–6 轨会偏窄");
@@ -2605,6 +2616,8 @@ function endGame(failed){
   }else{
     grade = "F";
   }
+
+  gcEvent("musicGame/finish", "结算 · " + grade + (S.auto ? " · AUTO" : ""));
 
   let title = "CLEAR";
   if(S.auto) title = "AUTO 演示 · 不计成绩";
