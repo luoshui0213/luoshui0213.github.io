@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#080b10">
+<title>版本修改说明 · Chinory</title>
+<meta name="description" content="luoshui0213.github.io 站点版本修改说明，依据仓库提交记录整理。">
+<style>
+:root{
+  --bg:#080b10;
+  --bg2:#0c1118;
+  --surface:rgba(23,30,40,.78);
+  --surface2:rgba(31,39,51,.74);
+  --border:rgba(120,150,180,.14);
+  --border-strong:rgba(102,204,255,.38);
+  --text:#dce6f0;
+  --dim:#93a3b5;
+  --mute:#6c7d8f;
+  --blue:#66ccff;
+  --teal:#39c5bb;
+  --gold:#f8d078;
+  --grad:linear-gradient(115deg,#66ccff 0%,#57d6d6 48%,#9ef0ff 100%);
+  --shadow:0 18px 50px -22px rgba(0,0,0,.85);
+  --radius:18px;
+  --ease:cubic-bezier(.22,.61,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  min-height:100vh;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.7;
+  background-image:
+    radial-gradient(1000px 620px at 12% -12%,rgba(102,204,255,.14),transparent 62%),
+    radial-gradient(820px 520px at 92% 4%,rgba(57,197,187,.11),transparent 60%),
+    radial-gradient(700px 700px at 50% 108%,rgba(255,143,200,.07),transparent 62%);
+  background-attachment:fixed;
+}
+a{color:var(--blue);text-decoration:none}
+.wrap{width:min(880px,92vw);margin:0 auto;padding:26px 0 64px}
+
+/* 顶部 */
+.top{padding:8px 0 26px}
+.back{
+  display:inline-flex;align-items:center;gap:6px;font-size:13px;color:var(--dim);
+  padding:6px 12px;border:1px solid var(--border);border-radius:999px;
+  background:var(--surface);transition:border-color .25s,color .25s,transform .25s var(--ease);
+}
+.back:hover{border-color:var(--border-strong);color:var(--blue);transform:translateX(-2px)}
+.hd{margin-top:20px}
+.hd h1{
+  font-size:clamp(26px,5.4vw,38px);font-weight:700;letter-spacing:.01em;line-height:1.25;
+  background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.hd .sub{margin-top:8px;font-size:13px;color:var(--mute);letter-spacing:.16em;text-transform:uppercase;
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+.stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.pill{
+  font-size:12px;color:var(--dim);padding:5px 11px;border-radius:999px;
+  border:1px solid var(--border);background:color-mix(in srgb,var(--blue) 7%,transparent);
+}
+.pill b{color:var(--blue);font-weight:600}
+
+/* 工具条 */
+.tools{display:flex;gap:8px;margin:22px 0 14px}
+.tbtn{
+  font:inherit;font-size:12.5px;color:var(--dim);cursor:pointer;
+  padding:7px 14px;border-radius:999px;border:1px solid var(--border);
+  background:var(--surface2);transition:border-color .22s,color .22s;
+  -webkit-tap-highlight-color:transparent;
+}
+.tbtn:hover{border-color:var(--border-strong);color:var(--blue)}
+.tbtn:active{transform:scale(.97)}
+
+/* 版本卡 */
+.ver{
+  position:relative;margin-bottom:12px;border-radius:var(--radius);
+  border:1px solid var(--border);background:var(--surface);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 14px 36px -24px rgba(0,0,0,.9);
+  overflow:hidden;transition:border-color .3s;
+}
+.ver::before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
+  background:var(--grad);opacity:.55;transition:opacity .3s;
+}
+.ver[open]{border-color:rgba(102,204,255,.24)}
+.ver[open]::before{opacity:1}
+
+.ver summary{
+  display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;
+  padding:16px 18px 16px 20px;cursor:pointer;list-style:none;
+  -webkit-tap-highlight-color:transparent;
+}
+.ver summary::-webkit-details-marker{display:none}
+.ver summary:hover{background:rgba(102,204,255,.045)}
+.vtag{
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:12.5px;font-weight:700;color:#04121a;
+  padding:4px 9px;border-radius:7px;background:var(--grad);letter-spacing:.02em;
+  white-space:nowrap;
+}
+.vmain{min-width:0}
+.vttl{display:block;font-size:15.5px;font-weight:600;color:var(--text);line-height:1.4}
+.vdate{
+  display:block;margin-top:3px;font-size:11.5px;color:var(--mute);
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;letter-spacing:.04em;
+}
+.varrow{
+  width:22px;height:22px;flex:0 0 22px;position:relative;color:var(--mute);
+  transition:transform .3s var(--ease),color .3s;
+}
+.varrow::before,.varrow::after{
+  content:"";position:absolute;left:50%;top:50%;background:currentColor;border-radius:2px;
+}
+.varrow::before{width:11px;height:2px;transform:translate(-50%,-50%)}
+.varrow::after{width:2px;height:11px;transform:translate(-50%,-50%);transition:opacity .3s,transform .3s}
+.ver[open] .varrow{transform:rotate(180deg);color:var(--blue)}
+.ver[open] .varrow::after{opacity:0;transform:translate(-50%,-50%) scaleY(0)}
+
+/* 展开区 */
+.vbody{padding:2px 20px 20px 20px;animation:vIn .28s var(--ease)}
+@keyframes vIn{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.vsum{
+  font-size:13px;color:var(--dim);line-height:1.7;margin-bottom:14px;
+  padding-left:11px;border-left:2px solid rgba(102,204,255,.28);
+}
+.items{list-style:none;display:grid;gap:9px}
+.items li{
+  display:grid;grid-template-columns:auto 1fr;gap:9px;align-items:start;
+  font-size:13.5px;color:var(--dim);line-height:1.68;
+}
+.k{
+  font-size:11px;line-height:1.5;padding:1px 7px;border-radius:6px;white-space:nowrap;
+  border:1px solid transparent;font-weight:600;transform:translateY(1px);
+}
+.k.add{color:#8ff0d0;background:rgba(57,197,187,.13);border-color:rgba(57,197,187,.3)}
+.k.opt{color:#9fd9ff;background:rgba(102,204,255,.12);border-color:rgba(102,204,255,.3)}
+.k.fix{color:#ffc78a;background:rgba(248,208,120,.12);border-color:rgba(248,208,120,.32)}
+.k.del{color:#ff9db2;background:rgba(255,120,150,.12);border-color:rgba(255,120,150,.3)}
+.items em{font-style:normal;color:var(--text)}
+
+.files{display:flex;flex-wrap:wrap;gap:6px;margin-top:15px;padding-top:13px;border-top:1px dashed var(--border)}
+.files .f{
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:10.5px;color:var(--mute);padding:3px 8px;border-radius:6px;
+  background:rgba(120,150,180,.09);border:1px solid var(--border);
+}
+
+/* 页脚 */
+.foot{
+  margin-top:30px;padding-top:20px;border-top:1px solid var(--border);
+  display:flex;flex-wrap:wrap;gap:10px 18px;justify-content:space-between;
+  font-size:12px;color:var(--mute);
+}
+.foot .mono{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+
+@media (max-width:420px){
+  .wrap{width:94vw;padding:18px 0 48px}
+  .ver summary{padding:14px 14px 14px 16px;gap:10px}
+  .vttl{font-size:14.5px}
+  .vbody{padding:2px 15px 17px}
+  .items li{font-size:13px}
+  .k{font-size:10px;padding:1px 5px}
+  .hd h1{font-size:26px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{animation:none!important;transition:none!important}
+}
+</style>
+<script data-goatcounter="https://chinory.goatcounter.com/count" async src="count.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <a class="back" href="home.html">← 返回首页</a>
+    <div class="hd">
+      <h1>版本修改说明</h1>
+      <p class="sub">Changelog</p>
+    </div>
+    <div class="stats">
+      <span class="pill"><b>5</b> 个版本</span>
+      <span class="pill"><b>20</b> 次提交</span>
+      <span class="pill"><b>2026.11.28</b> — <b>2026.12.04</b></span>
+      <span class="pill"><b>5</b> 个文件</span>
+    </div>
+  </header>
+
+  <div class="tools">
+    <button class="tbtn" type="button" id="expandAll">全部展开</button>
+    <button class="tbtn" type="button" id="collapseAll">全部收起</button>
+  </div>
+
+  <main id="list">
+
+    <!-- v3.0 -->
+    <details class="ver">
+      <summary>
+        <span class="vtag">v3.0</span>
+        <span class="vmain">
+          <span class="vttl">统计接入与加载容错</span>
+          <span class="vdate">2026.12.04 · 3 次提交</span>
+        </span>
+        <span class="varrow" aria-hidden="true"></span>
+      </summary>
+      <div class="vbody">
+        <p class="vsum">全站接入 GoatCounter 访问统计，并把上报脚本收进仓库；音游在外置曲源失败时给出可操作的兜底面板。</p>
+        <ul class="items">
+          <li><span class="k add">新增</span><span><em>四个页面</em>在 head 末尾加入 GoatCounter 上报脚本，站点代号 chinory。</span></li>
+          <li><span class="k opt">优化</span><span>把官方 <em>count.js</em>（v2.7.0）落到仓库根目录，脚本改为同域相对路径加载，避开拦截器与 gc.zgo.at 的网络抖动。</span></li>
+          <li><span class="k add">新增</span><span>音游三个行为埋点：<em>开始游戏</em>（带难度与轨道数）、<em>选曲</em>、<em>结算</em>（带评级）。</span></li>
+          <li><span class="k add">新增</span><span>音游加载失败兜底面板：重试一次 / 复制直链 / 打开歌曲下载页 / 关闭，解决 UC、vivo 等浏览器拦截第三方解析后无路可走的问题。</span></li>
+          <li><span class="k fix">修复</span><span>内置曲 MV 加载失败时不再直接报错，自动回退纯音频再试一次。</span></li>
+        </ul>
+        <div class="files">
+          <span class="f">index.html</span><span class="f">home.html</span><span class="f">musicGame.html</span><span class="f">VOCALOIDpiano.html</span><span class="f">count.js</span><span class="f">changelog.html</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- v2.0 -->
+    <details class="ver">
+      <summary>
+        <span class="vtag">v2.0</span>
+        <span class="vmain">
+          <span class="vttl">首页重制与 SCP 档案板块</span>
+          <span class="vdate">2026.11.29 · 4 次提交</span>
+        </span>
+        <span class="varrow" aria-hidden="true"></span>
+      </summary>
+      <div class="vbody">
+        <p class="vsum">首页从普通卡片页升级为「基金会内部档案」质感，SCP 与后室两条内容线成形。</p>
+        <ul class="items">
+          <li><span class="k opt">优化</span><span>SCP 板块 tab 由「基金会」改名为 <em>SCP</em>，头部升级：TOP SECRET 密级条、LEVEL 4 CLEARANCE、ACCESS LOGGED、FILE NO. 编号条。</span></li>
+          <li><span class="k add">新增</span><span><em>基金会宣言</em>区块，带 CLASSIFIED 水印与签名行；配套密级丝带。</span></li>
+          <li><span class="k add">新增</span><span>5 篇 SCP 档案卡与 SCP-5000 特写；后室推荐扩至 <em>11 篇</em>，加入 C-1001 特写。</span></li>
+          <li><span class="k opt">优化</span><span>徽记三轮迭代：自绘 SVG → 黑白线稿重绘 → 按官方 SVG 源文件重做，最终为轮廓细线 + 深红至橙金渐变 + 双层外发光。</span></li>
+          <li><span class="k fix">修复</span><span>亮色主题下 SCP 头部主按钮被通用样式覆盖、丢失红橙渐变；密级条在亮底上对比度不足。</span></li>
+          <li><span class="k opt">优化</span><span>首页后室链接改为官方 <em>wikidot</em> 原站，同时保留代理站兜底入口。</span></li>
+          <li><span class="k opt">优化</span><span>终端窗口改为贴顶固定，手机端打字提速。</span></li>
+        </ul>
+        <div class="files">
+          <span class="f">home.html</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- v1.6 -->
+    <details class="ver">
+      <summary>
+        <span class="vtag">v1.6</span>
+        <span class="vmain">
+          <span class="vttl">音游 MV 播放与性能降档</span>
+          <span class="vdate">2026.11.28 · 4 次提交</span>
+        </span>
+        <span class="varrow" aria-hidden="true"></span>
+      </summary>
+      <div class="vbody">
+        <p class="vsum">内置曲优先直出 MV，同时给低性能设备一条体面的退路。</p>
+        <ul class="items">
+          <li><span class="k add">新增</span><span>内置曲优先尝试直接播放 <em>MV</em>，不再强制只取音频。</span></li>
+          <li><span class="k opt">优化</span><span>MV 失败自动回退音频；关闭 MV 开关时改走 audio 元素，省解码开销。</span></li>
+          <li><span class="k add">新增</span><span>顶部 <em>15 秒降档提示</em>，卡顿时可一键回退原模式，提示时长可延长。</span></li>
+          <li><span class="k opt">优化</span><span>远程曲目保留曲名文案显示，不再显示占位标题。</span></li>
+        </ul>
+        <div class="files">
+          <span class="f">musicGame.html</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- v1.5 -->
+    <details class="ver">
+      <summary>
+        <span class="vtag">v1.5</span>
+        <span class="vmain">
+          <span class="vttl">音游核心玩法成形</span>
+          <span class="vdate">2026.11.28 · 4 次提交</span>
+        </span>
+        <span class="varrow" aria-hidden="true"></span>
+      </summary>
+      <div class="vbody">
+        <p class="vsum">从「能放歌」变成「能玩」，谱面、判定、校准、多轨与性能底座在这一版补齐。</p>
+        <ul class="items">
+          <li><span class="k add">新增</span><span>能量谱面与<em>随机谱面生成</em>，同一首歌每次开谱不同。</span></li>
+          <li><span class="k add">新增</span><span><em>AUTO 演示模式</em>：全 P 展示，不计成绩。</span></li>
+          <li><span class="k add">新增</span><span><em>4 / 6 / 10 轨</em>切换与横屏使用提示。</span></li>
+          <li><span class="k add">新增</span><span><em>偏移校准</em>页，首次进入只提示一次（记忆本地存储）。</span></li>
+          <li><span class="k opt">优化</span><span><em>极简渲染</em>与性能底座：低端机自动减轻特效与阴影。</span></li>
+          <li><span class="k add">新增</span><span>内置曲<em>下载按钮</em>、判定提示、设备自适应布局。</span></li>
+          <li><span class="k fix">修复</span><span>内置曲无法播放、窄屏布局错位、长按误触三类问题。</span></li>
+        </ul>
+        <div class="files">
+          <span class="f">musicGame.html</span>
+        </div>
+      </div>
+    </details>
+
+    <!-- v1.0 -->
+    <details class="ver">
+      <summary>
+        <span class="vtag">v1.0</span>
+        <span class="vmain">
+          <span class="vttl">站点初建</span>
+          <span class="vdate">2026.11.28 · 5 次提交</span>
+        </span>
+        <span class="varrow" aria-hidden="true"></span>
+      </summary>
+      <div class="vbody">
+        <p class="vsum">纯静态、无后端的站点骨架落地，五栏结构沿用至今。</p>
+        <ul class="items">
+          <li><span class="k add">新增</span><span><em>首页 / 音乐 / 文章 / 支持 / 关于</em>五栏导航与内容区。</span></li>
+          <li><span class="k add">新增</span><span>洛天依应援图集 <em>11 张</em>、推荐曲目与悬浮音乐播放器。</span></li>
+          <li><span class="k del">清理</span><span>移除冗余资源：<em>time-widget.js</em>、<em>xjcover.jpg</em>。</span></li>
+          <li><span class="k opt">优化</span><span>首次上传站点文件并强制触发 GitHub Pages 构建。</span></li>
+        </ul>
+        <div class="files">
+          <span class="f">home.html</span><span class="f">index.html</span><span class="f">全站基础资源</span>
+        </div>
+      </div>
+    </details>
+
+  </main>
+
+  <footer class="foot">
+    <span>依据仓库提交记录整理 · 按版本归并</span>
+    <span class="mono">© 2024 Luo_Shui · All Rights Reserved</span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  var all = Array.prototype.slice.call(document.querySelectorAll('.ver'));
+  var ex = document.getElementById('expandAll');
+  var co = document.getElementById('collapseAll');
+  if (ex) ex.addEventListener('click', function () { all.forEach(function (d) { d.open = true; }); });
+  if (co) co.addEventListener('click', function () { all.forEach(function (d) { d.open = false; }); });
+})();
+</script>
+</body>
+</html>
