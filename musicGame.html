@@ -170,7 +170,7 @@ input[type=range]{width:130px;accent-color:var(--theme)}
 }
 #rotateBtn{
   position:absolute;left:14px;left:calc(14px + env(safe-area-inset-left));
-  top:56px;top:calc(56px + env(safe-area-inset-top));z-index:9500;
+  bottom:88px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:9500;
   width:42px;height:42px;border-radius:50%;display:none;align-items:center;justify-content:center;
   background:rgba(20,20,36,.82);border:1px solid var(--border);color:var(--text);
   font-size:17px;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
@@ -472,7 +472,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
       </div>
     </div>
     <div class="laneHint">📱 手机建议横屏；竖屏最高 6 轨，5–6 轨会偏窄。2 轨最省心，适合单手或小屏。</div>
-    <button id="rotateBar" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>点此全屏横屏游玩</button>
+    <button id="rotateBar" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></svg>点此全屏横屏游玩</button>
     <div class="setrow"><label>性能模式</label>
       <div class="seg" id="segPerf">
         <button data-v="auto" class="on">自动</button><button data-v="low">省电</button><button data-v="high">高画质</button>
@@ -539,7 +539,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
   <div id="hudCombo"><div id="comboNum">0</div><div class="cb">COMBO</div></div>
   <div id="hudTitle"><span id="songTitle">未命名曲目</span><span id="lyricLine"></span></div>
   <button id="pauseBtn" aria-label="暂停">⏸</button>
-  <button id="rotateBtn" type="button" aria-label="切换横屏" title="切换横屏"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
+  <button id="rotateBtn" type="button" aria-label="切换横屏" title="切换横屏"><svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-9-9c2.5 0 4.9 1 6.7 2.7L21 8"/><path d="M21 3v5h-5"/></svg></button>
   <div id="seekBar"><div id="seekFill"></div></div>
   <div id="timeLbl">0:00 / 0:00</div>
 </div>
@@ -680,6 +680,33 @@ const COLORS = {
   good: "#64a8ff",
   miss: "#8a8a95"
 };
+
+/* ---- 音符配色工具：精致档用竖向渐变，缓存避免每帧重建 ---- */
+function shadeHex(hex, amt){
+  const raw = String(hex).replace("#", "");
+  const full = raw.length === 3 ? raw[0]+raw[0]+raw[1]+raw[1]+raw[2]+raw[2] : raw;
+  const n = parseInt(full, 16);
+  let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+  if(amt >= 0){
+    r += (255 - r) * amt; g += (255 - g) * amt; b += (255 - b) * amt;
+  }else{
+    const k = 1 + amt; r *= k; g *= k; b *= k;
+  }
+  return "rgb(" + (r|0) + "," + (g|0) + "," + (b|0) + ")";
+}
+const noteGradCache = new Map();
+function noteGrad(color, nh){
+  const key = color + "|" + Math.round(nh);
+  let g = noteGradCache.get(key);
+  if(!g){
+    g = ctx.createLinearGradient(0, -nh / 2, 0, nh / 2);
+    g.addColorStop(0, shadeHex(color, 0.5));
+    g.addColorStop(0.52, shadeHex(color, 0.1));
+    g.addColorStop(1, shadeHex(color, -0.28));
+    noteGradCache.set(key, g);
+  }
+  return g;
+}
 const FALL = 1.55;            // 音符从出现到判定线耗时（秒）
 
 /* 设备档位：手机走极简渲染；平板/电脑保留完整效果 */
@@ -715,7 +742,9 @@ const S = {
   blockLongPress: true,
   sfx: true,          // 打击玻璃音效
   lite: IS_PHONE,     // 手机极简渲染：低分辨率/无重阴影/无粒子
+  fancy: false,       // 音符精致渲染（渐变+高光+描边），性能足够时自动开启
   quality: IS_PHONE ? 0 : 2,   // -1 极简 / 0 省电 / 1 均衡 / 2 高画质
+  qualityUpBudget: 1,  // 每局允许自动升档的次数，避免反复跳档
   emergency: false,   // 自动检测到极低帧率后的最低负载模式
   fpsCap: IS_PHONE ? 30 : 60,  // 目标帧率
   measuredFps: 0,
@@ -780,7 +809,10 @@ const PERF_INFO = (() => {
 function detectPerfCeil(){
   const mem = PERF_INFO.mem, cores = PERF_INFO.cores;
   if(IS_PHONE){
-    return (mem >= 6 && cores >= 8) ? 1 : 0;
+    if(cores >= 8 && mem >= 6) return 2;
+    if(cores >= 6) return 1;
+    if(cores >= 4 && mem >= 4) return 1;
+    return 0;
   }
   if(IS_TABLET){
     return (mem >= 4 || cores >= 6) ? 2 : 1;
@@ -818,7 +850,8 @@ function applyPerfQuality(q, quiet){
   S.quality = q;
   S.lite = q < 2;
   S.emergency = q < 0;
-  S.fpsCap = q < 0 ? 20 : q === 0 ? 30 : q === 1 ? 45 : 60;
+  S.fpsCap = q < 0 ? 24 : q === 0 ? 45 : 60;
+  S.fancy = q >= 1;            // 均衡及以上走精致音符
   if(document.body){
     document.body.classList.toggle("lite", S.lite);
     document.body.classList.toggle("emergency", S.emergency);
@@ -1674,7 +1707,7 @@ function frame(ts){
 }
 
 /* 自动性能探针：只降不升，避免局中反复跳档 */
-let perfLast = 0, perfFrames = 0;
+let perfLast = 0, perfFrames = 0, perfStableSec = 0;
 function perfSample(ts){
   if(!S.playing || S.paused || S.ended){ perfLast = 0; perfFrames = 0; return; }
   if(!perfLast){ perfLast = ts; perfFrames = 0; return; }
@@ -1683,11 +1716,23 @@ function perfSample(ts){
   const fps = perfFrames * 1000 / (ts - perfLast);
   S.measuredFps = fps;
   if(S.perfMode === "auto" && !S.perfAutoLocked){
-    const target = S.fpsCap || 30;
+    const target = S.fpsCap || 60;
     if(fps < target * 0.55 && S.quality > -1){
       const fromQ = S.quality;
+      perfStableSec = 0;
       applyPerfQuality(fromQ - 1, true);
       showPerfNotice(fromQ, S.quality, fps);
+    }else if(fps >= target * 0.92 && S.quality < S.perfCeil && S.qualityUpBudget > 0){
+      /* 连续 5 秒都贴着目标帧率，说明还有余量：升一档，把画面做精致 */
+      perfStableSec++;
+      if(perfStableSec >= 5){
+        perfStableSec = 0;
+        S.qualityUpBudget--;
+        applyPerfQuality(S.quality + 1, true);
+        toast("性能有余量，画质已提升到「" + perfLabel(S.quality) + "」", 2000);
+      }
+    }else{
+      perfStableSec = 0;
     }
   }
   updatePerfHint();
@@ -1972,7 +2017,7 @@ function drawNote(n, p, now, g){
   const slot = 2 * halfAt(pNote, g) / S.lanes;
   const wCap = S.lanes <= 2 ? 128 : 999;        /* 2 轨轨道很宽，给音符一个上限，别糊成砖 */
   const w = Math.min(n.type === "hold" ? slot * 0.76 : slot * 0.84, wCap);
-  const nh = clamp(slot * 0.26, 9, 26);
+  const nh = clamp(slot * 0.30, 10, 30);
 
   ctx.save();
   ctx.globalAlpha = alpha;
@@ -1988,7 +2033,7 @@ function drawNote(n, p, now, g){
       const slot2 = 2 * halfAt(p2, g) / S.lanes;
       const c = (n.judged && n.result === "miss") ? "#5a7a68" : COLORS.hold;
       const bwCap = S.lanes <= 2 ? 21 : 999;
-      const bw = Math.min(slot * 0.33, bwCap), bw2 = Math.min(slot2 * 0.33, bwCap);
+      const bw = Math.min(slot * 0.34, bwCap), bw2 = Math.min(slot2 * 0.34, bwCap);
 
       ctx.fillStyle = c;
       if(!S.lite){
@@ -2014,6 +2059,14 @@ function drawNote(n, p, now, g){
       ctx.closePath();
       ctx.fill();
 
+      if(S.fancy){
+        /* 精致档：条带两侧压一条细暗边，边界更利落 */
+        ctx.strokeStyle = "rgba(2,6,12,.45)";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x - bw, y); ctx.lineTo(x2 - bw2, y2); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(x + bw, y); ctx.lineTo(x2 + bw2, y2); ctx.stroke();
+      }
+
       ctx.fillStyle = "rgba(255,255,255,0.8)";
       ctx.fillRect(x2 - bw2, y2 - 1.5, bw2 * 2, 3);
     }
@@ -2025,38 +2078,107 @@ function drawNote(n, p, now, g){
   else if(n.type === "hold") color = COLORS.hold;
   if(n.judged && n.result === "miss") color = "#6b6b78";
 
-  ctx.fillStyle = color;
-  if(!S.lite){
+  const radius = n.type === "hold" ? 3 : Math.min(6, nh / 2);
+  const ghost = n.judged && n.result === "miss";
+
+  if(S.fancy){
+    /* 精致档：竖向渐变 + 顶部高光 + 底部暗边 + 外发光 + 细描边
+       （8 核 / 6G 以上的机器自动落到这一档，均衡档也算） */
+    ctx.save();
+    ctx.translate(x, y);
     ctx.shadowColor = color;
-    ctx.shadowBlur = 16 * Math.max(0.2, pNote);
-  }
-  if(S.lite){
-    ctx.fillRect(x - w / 2, y - nh / 2, w, nh);
-  }else{
-    roundRect(x - w / 2, y - nh / 2, w, nh, n.type === "hold" ? 3 : Math.min(5, nh / 2));
+    ctx.shadowBlur = (S.quality >= 2 ? 16 : 10) * Math.max(0.25, pNote);
+    ctx.fillStyle = ghost ? color : noteGrad(color, nh);
+    roundRect(-w / 2, -nh / 2, w, nh, radius);
     ctx.fill();
-  }
-  if(!S.lite){
     ctx.shadowBlur = 0;
-    ctx.strokeStyle = "rgba(2,4,10,0.55)";
-    ctx.lineWidth = 1.6;
-    roundRect(x - w / 2, y - nh / 2, w, nh, n.type === "hold" ? 3 : Math.min(5, nh / 2));
+
+    const hl = Math.max(2, nh * 0.34);
+    ctx.fillStyle = "rgba(255,255,255,.20)";
+    roundRect(-w / 2 + 1.6, -nh / 2 + 1.6, w - 3.2, hl, Math.max(1, radius - 1));
+    ctx.fill();
+
+    const dk = Math.max(2, nh * 0.2);
+    ctx.fillStyle = "rgba(0,0,0,.20)";
+    roundRect(-w / 2 + 1.6, nh / 2 - dk - 1.6, w - 3.2, dk, Math.max(1, radius - 1));
+    ctx.fill();
+
+    ctx.strokeStyle = "rgba(3,6,14,.6)";
+    ctx.lineWidth = 1.5;
+    roundRect(-w / 2, -nh / 2, w, nh, radius);
     ctx.stroke();
+
+    if(S.quality >= 2){
+      ctx.strokeStyle = "rgba(255,255,255,.30)";
+      ctx.lineWidth = 1;
+      roundRect(-w / 2 + 2.2, -nh / 2 + 2.2, w - 4.4, nh - 4.4, Math.max(1, radius - 2));
+      ctx.stroke();
+    }
+    ctx.restore();
+  }else{
+    ctx.fillStyle = color;
+    if(!S.lite){
+      ctx.shadowColor = color;
+      ctx.shadowBlur = 16 * Math.max(0.2, pNote);
+    }
+    if(S.lite){
+      ctx.fillRect(x - w / 2, y - nh / 2, w, nh);
+    }else{
+      roundRect(x - w / 2, y - nh / 2, w, nh, radius);
+      ctx.fill();
+    }
+    if(!S.lite){
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = "rgba(2,4,10,0.55)";
+      ctx.lineWidth = 1.6;
+      roundRect(x - w / 2, y - nh / 2, w, nh, radius);
+      ctx.stroke();
+    }
   }
 
   if(n.type === "critical"){
-    ctx.strokeStyle = "rgba(255,255,255,0.9)";
-    ctx.lineWidth = 1.6;
-    roundRect(x - w / 2 + 2, y - nh / 2 + 2, w - 4, nh - 4, 3);
-    ctx.stroke();
+    if(S.fancy){
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.strokeStyle = "rgba(255,255,255,.92)";
+      ctx.lineWidth = 1.8;
+      roundRect(-w / 2 + 2.5, -nh / 2 + 2.5, w - 5, nh - 5, Math.max(1, radius - 2));
+      ctx.stroke();
+      const ds = Math.min(w - 9, nh * 0.52);
+      if(ds > 5){
+        ctx.fillStyle = "rgba(255,255,255,.88)";
+        ctx.beginPath();
+        ctx.moveTo(0, -ds / 2); ctx.lineTo(ds / 2, 0);
+        ctx.lineTo(0, ds / 2); ctx.lineTo(-ds / 2, 0);
+        ctx.closePath(); ctx.fill();
+      }
+      ctx.restore();
+    }else{
+      ctx.strokeStyle = "rgba(255,255,255,0.9)";
+      ctx.lineWidth = 1.6;
+      roundRect(x - w / 2 + 2, y - nh / 2 + 2, w - 4, nh - 4, 3);
+      ctx.stroke();
+    }
   }
 
   if(n.type === "flick_up" || n.type === "flick_down"){
-    ctx.fillStyle = "#fff";
-    ctx.font = "bold " + Math.round(nh * 0.78) + "px system-ui,sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(n.type === "flick_up" ? "↑" : "↓", x, y);
+    const dir = n.type === "flick_up" ? -1 : 1;
+    if(S.fancy){
+      const s2 = Math.min(nh * 0.44, w * 0.2);
+      ctx.fillStyle = "rgba(255,255,255,.96)";
+      ctx.beginPath();
+      ctx.moveTo(x, y + dir * s2);
+      ctx.lineTo(x - s2 * 0.86, y - dir * s2 * 0.46);
+      ctx.lineTo(x + s2 * 0.86, y - dir * s2 * 0.46);
+      ctx.closePath();
+      ctx.fill();
+    }else{
+      ctx.fillStyle = "#fff";
+      ctx.font = "bold " + Math.round(nh * 0.78) + "px system-ui,sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(n.type === "flick_up" ? "↑" : "↓", x, y);
+    }
   }
   ctx.restore();
 }
