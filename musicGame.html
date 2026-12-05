@@ -168,6 +168,26 @@ input[type=range]{width:130px;accent-color:var(--theme)}
   font-size:19px;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
   box-shadow:0 4px 14px rgba(0,0,0,.45);
 }
+#rotateBtn{
+  position:absolute;left:14px;left:calc(14px + env(safe-area-inset-left));
+  top:56px;top:calc(56px + env(safe-area-inset-top));z-index:9500;
+  width:42px;height:42px;border-radius:50%;display:none;align-items:center;justify-content:center;
+  background:rgba(20,20,36,.82);border:1px solid var(--border);color:var(--text);
+  font-size:17px;pointer-events:auto;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 4px 14px rgba(0,0,0,.42);-webkit-tap-highlight-color:transparent;
+}
+#rotateBtn.show{display:flex}
+#rotateBtn:active{background:rgba(40,40,70,.95)}
+#rotateBar{
+  display:none;width:100%;margin-top:9px;align-items:center;justify-content:center;gap:7px;
+  padding:10px 14px;border-radius:11px;font:inherit;font-size:12.5px;line-height:1.25;
+  color:#ffe6b0;background:rgba(30,25,14,.9);
+  border:1px solid rgba(248,208,120,.42);
+  -webkit-tap-highlight-color:transparent;
+}
+#rotateBar.show{display:flex;animation:rbIn .28s var(--ease)}
+#rotateBar:active{background:rgba(52,42,18,.97)}
+@keyframes rbIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #seekBar{position:absolute;left:18px;left:calc(18px + env(safe-area-inset-left));right:18px;right:calc(18px + env(safe-area-inset-right));bottom:30px;bottom:calc(30px + env(safe-area-inset-bottom));z-index:800;height:6px;background:rgba(255,255,255,.12);border-radius:6px;pointer-events:none}
 #seekFill{height:100%;width:100%;transform:scaleX(0);transform-origin:left center;background:linear-gradient(90deg,var(--purple),var(--gold));border-radius:6px;box-shadow:0 0 10px rgba(248,208,120,.55)}
 #timeLbl{position:absolute;right:18px;right:calc(18px + env(safe-area-inset-right));bottom:42px;bottom:calc(42px + env(safe-area-inset-bottom));z-index:800;color:rgba(255,255,255,.55);font-size:11px;font-variant-numeric:tabular-nums;pointer-events:none}
@@ -446,12 +466,13 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
     <div class="ct">2. 游戏设置</div>
     <div class="setrow"><label>轨道数量</label>
       <div class="seg" id="segLane">
-        <button data-v="3">3</button><button data-v="4" class="on">4</button>
+        <button data-v="2">2</button><button data-v="3">3</button><button data-v="4" class="on">4</button>
         <button data-v="5">5</button><button data-v="6">6</button>
         <button data-v="8" class="pcOnly">8</button><button data-v="10" class="pcOnly">10</button>
       </div>
     </div>
-    <div class="laneHint">📱 手机建议横屏；竖屏最高 6 轨，5–6 轨会偏窄。电脑 / 平板可开放 8、10 轨。</div>
+    <div class="laneHint">📱 手机建议横屏；竖屏最高 6 轨，5–6 轨会偏窄。2 轨最省心，适合单手或小屏。</div>
+    <button id="rotateBar" type="button"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>点此全屏横屏游玩</button>
     <div class="setrow"><label>性能模式</label>
       <div class="seg" id="segPerf">
         <button data-v="auto" class="on">自动</button><button data-v="low">省电</button><button data-v="high">高画质</button>
@@ -518,6 +539,7 @@ body.lite #videoVeil{background:radial-gradient(115% 82% at 50% 52%,rgba(3,3,9,0
   <div id="hudCombo"><div id="comboNum">0</div><div class="cb">COMBO</div></div>
   <div id="hudTitle"><span id="songTitle">未命名曲目</span><span id="lyricLine"></span></div>
   <button id="pauseBtn" aria-label="暂停">⏸</button>
+  <button id="rotateBtn" type="button" aria-label="切换横屏" title="切换横屏"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg></button>
   <div id="seekBar"><div id="seekFill"></div></div>
   <div id="timeLbl">0:00 / 0:00</div>
 </div>
@@ -736,6 +758,7 @@ const S = {
 };
 
 const KEYMAPS = {
+  2: ["F", "J"],
   3: ["D", "F", "J"],
   4: ["D", "F", "J", "K"],
   5: ["S", "D", "F", "J", "K"],
@@ -1543,6 +1566,7 @@ function resizeCanvas(){
 }
 window.addEventListener("resize", resizeCanvas);
 window.addEventListener("orientationchange", () => setTimeout(() => {
+  mClock.on = false;         /* 转屏后时钟基准作废，重新对齐，避免音符瞬移 */
   resizeCanvas();
   if(IS_PHONE && S.playing && S.lanes >= 5 && isPortrait()) toast("建议横屏操作，竖屏高轨偏窄");
 }, 250));
@@ -1593,8 +1617,40 @@ function roundRect(x, y, w, h, r){
 }
 
 /* ===================== 时钟 ===================== */
+/* 手机内核的 currentTime 常常 100~250ms 才刷新一次，直接拿它算位置，
+   音符会一顿一顿；越靠近判定线单帧位移越大，看起来就像"到跟前突然变慢"。
+   这里用 rAF 时间轴按 1x 连续推进，再向真实播放位置缓慢纠偏。 */
+const mClock = { out: 0, raw: 0, at: 0, on: false };
+function smoothMediaTime(){
+  const raw = mediaEl.currentTime || 0;
+  const now = performance.now();
+  if(!mClock.on || mediaEl.paused || mediaEl.seeking ||
+     raw < mClock.raw - 0.03 || raw - mClock.raw > 0.45){
+    mClock.out = raw; mClock.raw = raw; mClock.at = now; mClock.on = true;
+    return raw;
+  }
+  let dt = (now - mClock.at) / 1000;
+  if(!(dt > 0)) dt = 0;
+  if(dt > 0.2) dt = 0.2;
+  mClock.at = now;
+  mClock.raw = raw;
+  let out = mClock.out + dt;             // 先按正常速度推进
+  const err = raw - out;                 // 真实进度与推进值的差
+  if(err > 0.3){
+    out = raw;                           // 落后太多（卡顿/后台），直接对齐
+  }else if(err > 0.003){
+    out += Math.min(err * 0.25, dt * 0.6 + 0.02);   // 温和追赶
+  }else if(err < -0.06){
+    out = raw;                           // 明显超前，回拉
+  }else if(err < 0){
+    out += err * 0.2;
+  }
+  if(out < mClock.out - 0.02) out = mClock.out - 0.02;  // 不允许肉眼可见的倒退
+  mClock.out = out;
+  return out;
+}
 function chartNow(){
-  if(S.mode === "media") return mediaEl.currentTime - S.offsetMs / 1000;
+  if(S.mode === "media") return smoothMediaTime() - S.offsetMs / 1000;
   return (performance.now() / 1000) - beatStart;
 }
 let beatStart = 0;
@@ -1914,7 +1970,8 @@ function drawNote(n, p, now, g){
   const y = yAt(pNote, g);
   const x = xAt(n.lane, pNote, g);
   const slot = 2 * halfAt(pNote, g) / S.lanes;
-  const w = (n.type === "hold" ? slot * 0.76 : slot * 0.84);
+  const wCap = S.lanes <= 2 ? 128 : 999;        /* 2 轨轨道很宽，给音符一个上限，别糊成砖 */
+  const w = Math.min(n.type === "hold" ? slot * 0.76 : slot * 0.84, wCap);
   const nh = clamp(slot * 0.26, 9, 26);
 
   ctx.save();
@@ -1922,13 +1979,16 @@ function drawNote(n, p, now, g){
 
   if(n.type === "hold"){
     const pTailRaw = 1 - ((n.t + n.dur) - now) / FALL;
-    if(pTailRaw > 0){
+    /* 只要头部还在轨道内就画整条：尾巴还没进视野时截在轨道顶端，
+       这样长度随尾巴进入视野平滑生长，不会"到跟前才冒出来"或突然缩短 */
+    {
       const p2 = clamp(pTailRaw, 0, 1);
       const x2 = xAt(n.lane, p2, g);
       const y2 = yAt(p2, g);
       const slot2 = 2 * halfAt(p2, g) / S.lanes;
       const c = (n.judged && n.result === "miss") ? "#5a7a68" : COLORS.hold;
-      const bw = slot * 0.33, bw2 = slot2 * 0.33;
+      const bwCap = S.lanes <= 2 ? 21 : 999;
+      const bw = Math.min(slot * 0.33, bwCap), bw2 = Math.min(slot2 * 0.33, bwCap);
 
       ctx.fillStyle = c;
       if(!S.lite){
@@ -2539,6 +2599,38 @@ function sfxTick(level, lane, critical){
 function isPortrait(){
   return window.innerHeight > window.innerWidth;
 }
+
+/* ---- 横屏：全屏 + 锁定方向（不支持的浏览器降级为文字提示） ---- */
+async function tryLandscape(){
+  let locked = false;
+  try{
+    if(!document.fullscreenElement){
+      const el = document.documentElement;
+      const req = el.requestFullscreen || el.webkitRequestFullscreen;
+      if(req) await req.call(el, { navigationUI: "hide" });
+    }
+  }catch(e){}
+  try{
+    if(screen.orientation && screen.orientation.lock){
+      await screen.orientation.lock("landscape");
+      locked = true;
+    }
+  }catch(e){}
+  mClock.on = false;                       // 方向变了，时钟重新对齐，避免跳帧
+  setTimeout(() => { resizeCanvas(); syncRotateUi(); }, 420);
+  if(locked) toast("已切换到横屏", 1500);
+  else toast("当前浏览器未开放自动转屏，请打开手机「自动旋转」后横向握持", 3800);
+}
+
+/* 竖屏时给出可点的横屏入口：选曲页用底部提示条，游戏中用左上角圆钮 */
+function syncRotateUi(){
+  const portrait = isPortrait();
+  const inGame = $("gamePage").classList.contains("show");
+  const bar = $("rotateBar");
+  if(bar) bar.classList.toggle("show", IS_PHONE && portrait && !inGame);
+  const rb = $("rotateBtn");
+  if(rb) rb.classList.toggle("show", IS_PHONE && portrait);
+}
 /* ---- GoatCounter 事件埋点：统计脚本未加载时静默跳过 ---- */
 const DIFF_CN = { easy: "简单", normal: "普通", hard: "困难", insane: "疯狂" };
 function gcEvent(path, title){
@@ -2551,10 +2643,11 @@ function gcEvent(path, title){
 function startGame(){
   if(!S.ready){ toast("请先选择音源"); return; }
   gcEvent("musicGame/start", "开始游戏 · " + (DIFF_CN[S.difficulty] || S.difficulty) + " · " + S.lanes + "轨");
-  if(IS_PHONE && isPortrait() && (S.lanes >= 5 || !S.landscapeHinted)){
+  if(IS_PHONE && isPortrait() && !S.landscapeHinted){
     S.landscapeHinted = true;
-    toast("手机建议横屏操作；竖屏 5–6 轨会偏窄");
+    toast("建议横屏游玩 · 点左上角的旋转按钮一键切换", 3600);
   }
+  syncRotateUi();
   if(S.auto) toast("AUTO 演示：全 PERFECT，不计成绩");
   /* 上一局中途改过轨道 / 难度：先用新设置重建谱面，再开局 */
   if(S.chartDirty){
@@ -2569,6 +2662,7 @@ function startGame(){
   $("startBtn").classList.add("hide");
   $("ctaScrim").classList.add("hide");
   $("gamePage").classList.add("show");
+  syncRotateUi();          // 已在游戏页，隐藏选曲页的横屏提示条
   $("resultLayer").classList.remove("show");
   $("pauseLayer").classList.remove("show");
   requestAnimationFrame(() => {
@@ -2611,6 +2705,7 @@ function countdown(){
 function beginPlay(){
   unlockSeq++;
   S.playing = true;
+  syncRotateUi();
   S.paused = false;
   S.ended = false;
   if(S.mode === "media"){
@@ -2874,7 +2969,7 @@ function bindSeg(id, onPick){
 bindSeg("segLane", v => {
   let lanes = Number(v);
   if(IS_PHONE) lanes = Math.min(lanes, 6);       // 手机硬上限 6 轨
-  lanes = Math.max(3, Math.min(lanes, MAX_LANES));
+  lanes = Math.max(2, Math.min(lanes, MAX_LANES));
   if(IS_PHONE && lanes >= 5 && isPortrait()){
     toast("手机竖屏 5–6 轨会偏窄，建议横屏操作");
   }
@@ -3095,6 +3190,12 @@ function maybeFirstCalibration(){
 $("openTypes").addEventListener("click", () => $("typesPanel").classList.add("show"));
 $("typesClose").addEventListener("click", () => $("typesPanel").classList.remove("show"));
 $("startBtn").addEventListener("click", startGame);
+$("rotateBar").addEventListener("click", tryLandscape);
+$("rotateBtn").addEventListener("click", tryLandscape);
+window.addEventListener("resize", syncRotateUi);
+window.addEventListener("orientationchange", () => setTimeout(syncRotateUi, 320));
+if(window.visualViewport) window.visualViewport.addEventListener("resize", syncRotateUi);
+syncRotateUi();
 $("fpClose").addEventListener("click", hideLoadFail);
 $("fpRetry").addEventListener("click", () => {
   const f = lastFail;
@@ -3209,6 +3310,7 @@ S.mode = "media";
   if(swMv) swMv.checked = S.showMv;
   updateVisualLayers();
   setStatus("等待选择音源...");
+  setTimeout(syncRotateUi, 60);
   updateHud();
   updateProgress(0);
   maybeFirstCalibration();
