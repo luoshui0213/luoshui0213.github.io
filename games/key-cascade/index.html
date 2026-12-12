@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>落键 · Key Cascade | 钢琴音游</title>
+<meta name="description" content="纯前端钢琴音游：音符落在双八度键盘上，按对应琴键击打。无需下载音频，音色由 Web Audio 实时合成。">
+<meta name="theme-color" content="#0b0b14">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b0b14'/%3E%3Crect x='5' y='7' width='5' height='18' rx='1.5' fill='%2339c5bb'/%3E%3Crect x='13' y='7' width='5' height='18' rx='1.5' fill='%23f8d078'/%3E%3Crect x='21' y='7' width='5' height='18' rx='1.5' fill='%23b084ff'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true"></span>
+      <span class="brand-text">落键<em>Key&nbsp;Cascade</em></span>
+    </div>
+
+    <div class="hud" id="hud">
+      <div class="stat"><span class="stat-label">得分</span><span class="stat-value" id="stat-score">0</span></div>
+      <div class="stat"><span class="stat-label">连击</span><span class="stat-value" id="stat-combo">0</span><span class="stat-mult" id="stat-mult">×1</span></div>
+      <div class="stat"><span class="stat-label">准确率</span><span class="stat-value" id="stat-acc">—</span></div>
+      <div class="progress" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+      <div class="now-playing" id="now-playing">自由弹奏</div>
+    </div>
+
+    <div class="controls">
+      <button type="button" id="btn-pause" class="icon-btn" title="暂停 (Esc)" aria-label="暂停">❚❚</button>
+      <button type="button" id="btn-songs" class="icon-btn" title="曲目列表" aria-label="曲目列表">♪</button>
+      <button type="button" id="btn-mute" class="icon-btn" title="静音" aria-label="静音" aria-pressed="false">🔊</button>
+    </div>
+  </header>
+
+  <main class="stage" id="stage">
+    <canvas id="canvas" aria-label="钢琴键盘与下落音符"></canvas>
+
+    <div class="overlay" id="overlay" hidden>
+
+      <section class="panel menu" id="panel-menu" hidden aria-labelledby="menu-title">
+        <h2 id="menu-title">选择曲目<span class="panel-sub">15 首 · 与 musicGame 同一曲库</span><button type="button" id="btn-rotate-menu" class="chip rotate-btn">横屏</button></h2>
+
+        <div class="menu-body">
+          <ul class="songlist" id="songlist"></ul>
+
+          <div class="menu-side">
+            <div class="options">
+              <label class="opt">
+                <span>下落速度</span>
+                <select id="sel-speed">
+                  <option value="3.4">轻松</option>
+                  <option value="2.6" selected>标准</option>
+                  <option value="1.9">快速</option>
+                  <option value="1.35">极速</option>
+                </select>
+              </label>
+              <label class="opt">
+                <span>键位标注</span>
+                <select id="sel-labels">
+                  <option value="keyboard">键盘字母</option>
+                  <option value="notes">音名</option>
+                  <option value="off">不显示</option>
+                </select>
+              </label>
+              <label class="opt">
+                <span>画质</span>
+                <select id="sel-quality">
+                  <option value="auto" selected>自动</option>
+                  <option value="0">省电</option>
+                  <option value="1">均衡</option>
+                  <option value="2">精致</option>
+                </select>
+              </label>
+              <label class="opt">
+                <span>音量</span>
+                <input type="range" id="rng-volume" min="0" max="100" value="75" aria-label="音量">
+              </label>
+              <label class="opt">
+                <span>音画同步</span>
+                <input type="range" id="rng-offset" min="0" max="250" step="5" value="0" aria-label="音画同步偏移">
+                <span class="opt-val" id="offset-val">0ms</span>
+              </label>
+            </div>
+
+            <div class="panel-actions">
+              <button type="button" id="btn-play" class="btn primary">开始</button>
+              <button type="button" id="btn-listen" class="btn">演示</button>
+              <button type="button" id="btn-free" class="btn ghost">自由弹奏</button>
+            </div>
+
+            <p class="panel-note rotate-tip" id="rotate-tip" hidden>竖屏键位偏窄，点「横屏全屏」会宽敞很多。</p>
+            <p class="panel-note help-note">选曲后会先下载音频、自动分析节拍铺谱；按键仍会发出钢琴音。电脑用键盘，手机可直接点琴键或点下落音符。</p>
+            <p class="panel-note credit">改编自 ctbot000/piano-game（MIT 许可）· 界面、渲染与操作重做</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel narrow" id="panel-loading" hidden aria-labelledby="loading-title">
+        <h2 id="loading-title">正在准备曲目</h2>
+        <p class="load-song" id="load-song">—</p>
+        <div class="loadbar" id="load-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="load-fill"></i></div>
+        <p class="panel-note" id="load-note">正在连接音频…</p>
+        <div class="panel-actions">
+          <button type="button" id="btn-load-cancel" class="btn ghost">取消</button>
+        </div>
+        <p class="panel-note">首次进入要下载几 MB 音频并分析节拍，通常十几秒；同一首再进会快很多。</p>
+      </section>
+
+      <section class="panel narrow" id="panel-pause" hidden aria-labelledby="pause-title">
+        <h2 id="pause-title">已暂停<button type="button" id="btn-rotate-pause" class="chip rotate-btn">横屏</button></h2>
+        <div class="panel-actions">
+          <button type="button" id="btn-resume" class="btn primary">继续</button>
+          <button type="button" id="btn-restart" class="btn">重来</button>
+          <button type="button" id="btn-pause-songs" class="btn ghost">曲目列表</button>
+        </div>
+        <p class="panel-note">切到后台会自动暂停，回来点「继续」即可。</p>
+      </section>
+
+      <section class="panel" id="panel-results" hidden aria-labelledby="results-title">
+        <h2 id="results-title">结算</h2>
+        <div class="results-head">
+          <div class="grade" id="res-grade">A</div>
+          <div class="results-meta">
+            <div class="res-song" id="res-song">—</div>
+            <div class="res-score" id="res-score">0</div>
+            <div class="res-best" id="res-best" hidden>新纪录！</div>
+          </div>
+        </div>
+        <ul class="breakdown" id="res-breakdown"></ul>
+        <div class="panel-actions">
+          <button type="button" id="btn-again" class="btn primary">再来一次</button>
+          <button type="button" id="btn-results-songs" class="btn ghost">曲目列表</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer class="hints">
+    <span class="hint-keys"><kbd>Z</kbd><kbd>X</kbd><kbd>C</kbd>…<kbd>M</kbd> 低音区 · <kbd>Q</kbd><kbd>W</kbd><kbd>E</kbd>…<kbd>U</kbd> 高音区 · 黑键在上排</span>
+    <span class="hint-sep">·</span>
+    <span><kbd>Esc</kbd> 暂停</span>
+  </footer>
+
+</div>
+
+<script type="module" src="js/main.js"></script>
+<noscript><p style="padding:2rem;color:#39c5bb">这个音游需要 JavaScript 才能运行。</p></noscript>
+<script data-goatcounter="https://chinory.goatcounter.com/count" async src="../../count.js"></script>
+</body>
+</html>
