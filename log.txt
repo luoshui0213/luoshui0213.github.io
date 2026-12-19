@@ -1,0 +1,50 @@
+d3b9439 fix: 补回 gh-counter.js 访问计数脚本
+a63dba7 更新 home.html 修改背景音乐顺序
+24d5348 feat(home): B站视频优先唤起客户端，失败提示并自动回退网页版
+743298a 更新 github-workbench.html
+7f7f9e4 更新 github-workbench.html
+4f7f9f4 更新 home.html
+18666f8 feat: 加入 GitHub 仓库工作台并在首页 Hero 添加醒目入口
+7c1e80c 更新 home.html 取消via浏览器搜索
+432ca43 更新 home.html 尝试加入via浏览器搜索源码
+84aeffc 更新 home.html v1.7.3
+db9f300 feat(key-cascade): 曲库改用 musicGame 15 首音频并生成音频谱面，home 增加入口
+117c571 style: SCP徽记去掉圆形底盘与角标，线条直接绘于卡片背景
+0ff76a6 style: SCP徽记改为随主题纯线条(暗灰白/亮近黑)，1:1官方轮廓
+840d3bb musicGame: 左下旋转钮 + 音符分档精致渲染 + 自动升档
+391dad4 musicGame: 平滑时钟 / 长按拖尾 / 横屏入口 / 2 轨
+1d88ba5 musicGame: 内置曲歌名统一为 演唱者《歌名》 格式
+d73616f Correct date format in announcement paragraph
+51e91d1 更新 home.html
+9dd530c 更新 home.html
+ecc6c50 新增版本修改说明页面，关于页以折叠卡引入
+49a0077 musicGame: 加载失败兜底面板（重试/复制直链/打开下载页）
+a613458 Localize GoatCounter script and add musicGame events
+c79f1bd Add GoatCounter analytics to pages
+9d6368a Update SCP logo and built-in song order
+682f637 首页：后室链接改为 wikidot 并升级视觉；保留代理站兜底
+0ccca85 首页终端：贴顶固定窗口 + 手机端打字提速
+37a92c7 更新 home.html
+7aba621 更新 home.html
+36db939 更新音游：内置曲 MV 提示延长至15秒
+24250f0 更新音游：内置曲尝试直接播放MV，失败回退音频
+d44fc12 更新音游：保留远程曲名文案，加入顶部15秒降档提示、可回退原模式、MV关闭走audio
+9f361f1 更新 musicGame.html
+766aff4 加入内置曲下载、判定提示与设备自适应
+6490b44 更新音游：随机谱面、AUTO、偏移校准、性能优化
+177a5bc 更新三页面：修复内置曲播放、窄屏布局和长按屏蔽
+f8ad391 强制触发更新
+6eabb59 Add files via upload
+81ec3af 更新 home.html
+a82b8a5 Delete time-widget.js
+7a0f091 Delete xjcover.jpg
+f494b82 Delete txjcover.jpg
+5fa6a23 Delete sscover.jpg
+0bae597 Delete sjcover.jpg
+ab7dd28 Delete scgcover.jpg
+a68803c Delete qbycover.jpg
+7274273 Delete nhcover.jpg
+2d09ca5 Delete hyjcover.jpg
+965830e Delete gzcover.jpg
+7ed766a Add files via upload
+f245575 Delete dzcover.jpg
