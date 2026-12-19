@@ -1,0 +1,2175 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>GitHub 仓库工作台 · Token 读写</title>
+<style>
+/* ================= 基础变量 ================= */
+:root{
+  --bg:#070a0f;
+  --panel:#0e141d;
+  --panel-2:#121a26;
+  --line:#1c2836;
+  --line-2:#27364a;
+  --text:#e6edf3;
+  --text-dim:#9fb0c3;
+  --muted:#6b7c90;
+  --green:#3fb950;
+  --green-bright:#56d364;
+  --blue:#58a6ff;
+  --yellow:#d29922;
+  --red:#f85149;
+  --purple:#bc8cff;
+  --mono:'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace;
+  --sans:'Noto Sans SC',-apple-system,BlinkMacSystemFont,'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+[hidden]{display:none !important}
+html,body{height:100%}
+body{
+  font-family:var(--sans);
+  font-size:14px;
+  color:var(--text);
+  background-color:var(--bg);
+  background-image:
+    radial-gradient(1000px 520px at 88% -12%, rgba(88,166,255,.11), transparent 60%),
+    radial-gradient(820px 520px at -6% -4%, rgba(63,185,80,.10), transparent 55%),
+    linear-gradient(rgba(255,255,255,.018) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.018) 1px, transparent 1px);
+  background-size:auto,auto,32px 32px,32px 32px;
+  background-attachment:fixed;
+  -webkit-font-smoothing:antialiased;
+  overflow:hidden;
+}
+::selection{background:rgba(63,185,80,.32)}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#25344a;border-radius:8px;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-thumb:hover{background:#33486a;border:2px solid transparent;background-clip:content-box}
+::-webkit-scrollbar-track{background:transparent}
+button{font-family:var(--sans)}
+svg.ico{width:15px;height:15px;display:inline-block;vertical-align:middle;flex:none}
+
+/* ================= 顶栏 ================= */
+.topbar{position:sticky;top:0;z-index:60;height:60px;display:flex;align-items:center;gap:12px;padding:0 18px;background:rgba(7,10,15,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:linear-gradient(145deg,#16281c,#0e1a2a);border:1px solid rgba(63,185,80,.35);color:var(--green-bright);box-shadow:0 0 18px -4px rgba(63,185,80,.45);flex:none}
+.brand-mark svg{width:19px;height:19px}
+.brand-text{display:flex;flex-direction:column;line-height:1.25;min-width:0}
+.brand-text strong{font-size:15px;font-weight:700;letter-spacing:.02em;white-space:nowrap}
+.brand-text span{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:9px;flex:none}
+.rate-chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11.5px;color:var(--text-dim);background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.18);padding:5px 10px;border-radius:999px}
+.rate-dot{width:6px;height:6px;border-radius:50%;background:var(--blue);box-shadow:0 0 8px var(--blue)}
+.user-chip{display:flex;align-items:center;gap:8px;background:rgba(110,118,129,.09);border:1px solid var(--line-2);padding:4px 12px 4px 5px;border-radius:999px}
+.user-chip img{width:24px;height:24px;border-radius:50%;border:1px solid var(--line-2);display:block}
+.u-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 8px rgba(63,185,80,.9);flex:none}
+.u-dot.off{background:#5b6b7d;box-shadow:none}
+.u-name{font-size:12.5px;font-weight:500;font-family:var(--mono);white-space:nowrap}
+.chip-dim{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);background:rgba(110,118,129,.07);border:1px dashed var(--line-2);padding:5px 11px;border-radius:999px;white-space:nowrap}
+#btnLang{font-family:var(--mono);font-weight:600;letter-spacing:.03em;min-width:46px}
+
+/* ================= 按钮 / 输入 ================= */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;border-radius:8px;padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;transition:background .15s,border-color .15s,color .15s,box-shadow .15s,opacity .15s;background:transparent;color:var(--text);white-space:nowrap;line-height:1.2}
+.btn.sm{padding:6px 11px;font-size:12.5px;border-radius:7px}
+.btn.primary{background:linear-gradient(180deg,#2ea043,#238636);color:#fff;border-color:rgba(63,185,80,.45);box-shadow:0 0 0 1px rgba(63,185,80,.12),0 4px 14px -6px rgba(63,185,80,.55)}
+.btn.primary:hover{background:linear-gradient(180deg,#3fb950,#2ea043)}
+.btn.ghost{background:rgba(110,118,129,.08);border-color:var(--line-2);color:var(--text-dim)}
+.btn.ghost:hover{color:var(--text);border-color:#3a4d66;background:rgba(110,118,129,.16)}
+.btn.danger{background:#da3633;border-color:#f85149;color:#fff}
+.btn.danger:hover{background:#e5534b}
+.btn.danger-ghost{background:rgba(248,81,73,.07);border-color:rgba(248,81,73,.28);color:#ff7b72}
+.btn.danger-ghost:hover{background:rgba(248,81,73,.16)}
+.btn:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+.icon-btn{display:inline-flex;align-items:center;justify-content:center;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-2);background:rgba(110,118,129,.08);color:var(--text-dim);cursor:pointer;transition:.15s;flex:none}
+.icon-btn:hover{color:var(--text);border-color:#3a4d66}
+.icon-btn.sm{width:27px;height:27px;border-radius:7px}
+.icon-btn.sm svg.ico{width:13px;height:13px}
+.link-btn{background:none;border:0;color:var(--blue);font-size:12px;cursor:pointer;padding:0;font-family:var(--sans);letter-spacing:0}
+.link-btn:hover{text-decoration:underline}
+input[type="text"],input[type="password"],textarea.input,select{background:#0a1019;border:1px solid var(--line-2);border-radius:8px;padding:8px 11px;color:var(--text);font-size:13px;font-family:var(--sans);outline:none;transition:border-color .15s,box-shadow .15s;width:100%}
+input[type="text"]:focus,input[type="password"]:focus,textarea.input:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px rgba(63,185,80,.15)}
+input::placeholder,textarea::placeholder{color:#46586e}
+.mono{font-family:var(--mono) !important}
+select{appearance:none;-webkit-appearance:none;padding-right:28px;font-family:var(--mono);font-size:12.5px;cursor:pointer}
+
+/* ================= 主布局 ================= */
+.app{display:grid;grid-template-columns:320px minmax(0,1fr);height:calc(100vh - 60px);height:calc(100dvh - 60px)}
+.sidebar{background:rgba(11,16,24,.72);border-right:1px solid var(--line);overflow-y:auto;overscroll-behavior:contain;padding:16px 14px 24px;display:flex;flex-direction:column;gap:18px}
+.sb-section{display:flex;flex-direction:column;gap:9px}
+.sb-label{display:flex;align-items:center;justify-content:space-between;font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);padding:0 2px;gap:8px}
+.sb-label .sb-actions{display:flex;gap:4px}
+.sb-hint{font-size:12px;color:var(--muted);line-height:1.6;padding:2px 3px}
+.repo-form{display:flex;gap:6px}
+.repo-form input{font-family:var(--mono);font-size:12.5px;flex:1;min-width:0;padding:8px 10px}
+.repo-form .btn{flex:none}
+.repo-card{background:linear-gradient(180deg,rgba(20,29,42,.9),rgba(14,20,30,.9));border:1px solid var(--line-2);border-radius:12px;padding:12px 12px 10px;display:flex;flex-direction:column;gap:7px}
+.rc-top{display:flex;align-items:center;gap:7px;min-width:0}
+.rc-top .ico{width:15px;height:15px;color:var(--blue);flex:none}
+.rc-name{font-family:var(--mono);font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:999px;flex:none;margin-left:auto;letter-spacing:.02em;line-height:1.5}
+.b-ok{background:rgba(63,185,80,.12);color:var(--green-bright);border:1px solid rgba(63,185,80,.3)}
+.b-warn{background:rgba(210,153,34,.12);color:#e3b341;border:1px solid rgba(210,153,34,.3)}
+.rc-desc{font-size:12px;color:var(--text-dim);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rc-meta{display:flex;gap:12px;font-size:11px;color:var(--muted);font-family:var(--mono);flex-wrap:wrap}
+.rc-meta span{display:inline-flex;align-items:center;gap:4px}
+.rc-meta .ico{width:11px;height:11px}
+.select-wrap{position:relative}
+.select-wrap::after{content:'';position:absolute;right:11px;top:50%;width:6px;height:6px;border-right:1.5px solid var(--muted);border-bottom:1.5px solid var(--muted);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+.breadcrumb{display:flex;flex-wrap:wrap;align-items:center;gap:1px;font-family:var(--mono);font-size:11.5px;padding:6px 6px;background:rgba(7,11,17,.7);border:1px solid var(--line);border-radius:8px;min-height:32px}
+.bc-item{background:none;border:0;color:var(--text-dim);cursor:pointer;font-family:inherit;font-size:inherit;padding:1px 4px;border-radius:4px}
+.bc-item:hover{color:var(--text);background:rgba(110,118,129,.15)}
+.bc-item.cur{color:var(--green-bright)}
+.bc-sep{color:#3b4c61;padding:0 1px}
+.file-list{list-style:none;display:flex;flex-direction:column;gap:1px}
+.fl-item{width:100%;display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;background:transparent;border:1px solid transparent;color:var(--text-dim);cursor:pointer;text-align:left;font-family:var(--mono);font-size:12.5px;transition:background .12s,color .12s,border-color .12s}
+.fl-item:hover{background:rgba(110,118,129,.12);color:var(--text)}
+.fl-item.active{background:rgba(63,185,80,.1);border-color:rgba(63,185,80,.3);color:var(--green-bright)}
+.fl-item .ico{width:15px;height:15px;flex:none;color:#6e8199}
+.fl-item .f-dir{color:#7ea6d8}
+.fl-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fl-size{font-size:10.5px;color:#55677c;flex:none}
+.fl-empty{display:flex;flex-direction:column;gap:6px;padding:14px 8px;font-size:12px;color:var(--muted);align-items:flex-start;line-height:1.5}
+.file-list.loading{opacity:.45;pointer-events:none}
+
+/* ================= 主区域 ================= */
+.main{position:relative;overflow:hidden;display:flex;flex-direction:column;min-width:0;height:100%}
+.empty-state{flex:1;min-height:0;overflow-y:auto;display:flex;align-items:center;justify-content:center;padding:36px 26px}
+.welcome{width:min(920px,100%);display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;padding:12px 0 20px;margin:auto 0}
+.hero-badge{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--green-bright);background:rgba(63,185,80,.08);border:1px solid rgba(63,185,80,.25);padding:5px 13px;border-radius:999px}
+.welcome h1{font-size:clamp(24px,3.4vw,36px);font-weight:700;letter-spacing:.01em;line-height:1.32}
+.grad{background:linear-gradient(92deg,#56d364,#58a6ff 55%,#bc8cff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-sub{max-width:620px;font-size:13.5px;color:var(--text-dim);line-height:1.85}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;width:100%;margin-top:6px}
+.step{text-align:left;background:rgba(14,20,30,.82);border:1px solid var(--line);border-radius:14px;padding:16px 15px 14px;display:flex;flex-direction:column;gap:8px;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.step:hover{border-color:var(--line-2);transform:translateY(-2px)}
+.step.done{border-color:rgba(63,185,80,.32)}
+.step.done::before{content:'';position:absolute;inset:0 0 auto 0;height:2px;background:linear-gradient(90deg,var(--green),transparent)}
+.step-num{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-family:var(--mono);font-size:12px;font-weight:700;background:rgba(88,166,255,.1);color:var(--blue);border:1px solid rgba(88,166,255,.25)}
+.step.done .step-num{background:rgba(63,185,80,.14);color:var(--green-bright);border-color:rgba(63,185,80,.35)}
+.step h3{font-size:14px;font-weight:700}
+.step p{font-size:12px;color:var(--text-dim);line-height:1.65;min-height:40px;word-break:break-word}
+.step .btn{align-self:flex-start;margin-top:auto}
+.term{width:100%;max-width:660px;background:rgba(7,11,17,.85);border:1px solid var(--line-2);border-radius:12px;overflow:hidden;text-align:left;box-shadow:0 20px 50px -24px rgba(0,0,0,.8)}
+.term-bar{display:flex;align-items:center;gap:6px;padding:9px 12px;border-bottom:1px solid var(--line);background:rgba(18,26,38,.7)}
+.term-bar i{width:9px;height:9px;border-radius:50%;background:#2c3b4e}
+.term-bar i:nth-child(1){background:#ff5f56}
+.term-bar i:nth-child(2){background:#ffbd2e}
+.term-bar i:nth-child(3){background:#27c93f}
+.term-bar span{margin-left:6px;font-family:var(--mono);font-size:11px;color:var(--muted)}
+.term pre{padding:13px 16px;font-family:var(--mono);font-size:12px;line-height:1.95;color:var(--text-dim);overflow-x:auto;white-space:pre}
+.t-dim{color:#55677c}
+.t-ok{color:var(--green-bright)}
+.t-wait{color:#e3b341}
+
+/* ================= 编辑器 ================= */
+.editor-view{flex:1;min-height:0;display:flex;flex-direction:column}
+.editor-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 18px;border-bottom:1px solid var(--line);background:rgba(11,16,24,.62);flex-wrap:wrap}
+.file-meta{min-width:0;display:flex;flex-direction:column;gap:4px;flex:1}
+.file-path{font-family:var(--mono);font-size:13px;display:flex;flex-wrap:wrap;align-items:center;gap:1px;line-height:1.5;word-break:break-all}
+.fp-repo{color:var(--muted)}
+.fp-sep{color:#3b4c61;padding:0 3px}
+.fp-dir{color:var(--text-dim)}
+.fp-file{color:var(--green-bright);font-weight:600}
+.file-sub{font-family:var(--mono);font-size:11px;color:var(--muted)}
+.editor-actions{display:flex;gap:7px;flex-wrap:wrap;flex:none}
+.editor-body{flex:1;min-height:0;display:flex;position:relative;background:rgba(9,13,20,.78)}
+.gutter{flex:none;width:58px;overflow:hidden;position:relative;background:rgba(7,11,17,.8);border-right:1px solid var(--line)}
+.gutter pre{position:absolute;top:0;left:0;right:0;margin:0;padding:14px 10px 14px 0;text-align:right;font-family:var(--mono);font-size:13px;line-height:21px;color:#3d4f63;user-select:none;pointer-events:none;will-change:transform}
+#editor{flex:1;min-width:0;border:0;outline:0;resize:none;background:transparent;color:#d9e4f0;font-family:var(--mono);font-size:13px;line-height:21px;padding:14px 16px;white-space:pre;overflow:auto;tab-size:2;caret-color:var(--green-bright)}
+.binary-note{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;color:var(--text-dim);font-size:13px;line-height:1.7}
+.binary-note strong{color:var(--text)}
+.binary-note .bn-ico{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.22);color:var(--blue);margin-bottom:2px}
+.editor-status{height:34px;flex:none;display:flex;align-items:center;gap:18px;padding:0 18px;border-top:1px solid var(--line);background:rgba(11,16,24,.78);font-family:var(--mono);font-size:11px;color:var(--muted);overflow:hidden}
+.editor-status span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+#statusLang{margin-left:auto}
+.dot-y{width:6px;height:6px;border-radius:50%;background:var(--yellow);box-shadow:0 0 6px var(--yellow);flex:none}
+.dot-g{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 6px rgba(63,185,80,.8);flex:none}
+
+/* ================= 弹窗 ================= */
+.modal-backdrop{position:fixed;inset:0;background:rgba(2,5,9,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);z-index:100;display:flex;align-items:center;justify-content:center;padding:16px}
+.modal{width:min(520px,100%);max-height:88vh;display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line-2);border-radius:16px;box-shadow:0 24px 70px -12px rgba(0,0,0,.75),0 0 0 1px rgba(88,166,255,.06);animation:pop .18s ease-out}
+.modal.wide{width:min(620px,100%)}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px 10px;gap:10px;flex:none}
+.modal-head h3{font-size:15.5px;font-weight:700}
+.modal-body{padding:6px 20px 18px;overflow-y:auto}
+.modal-foot{display:flex;justify-content:flex-end;gap:8px;padding:12px 20px 16px;border-top:1px solid var(--line);flex-wrap:wrap;flex:none}
+.foot-left{margin-right:auto}
+.modal-desc{font-size:12.5px;color:var(--text-dim);line-height:1.75;margin-bottom:12px}
+.modal-desc code{font-family:var(--mono);font-size:11.5px;color:var(--blue);background:rgba(88,166,255,.1);padding:1px 5px;border-radius:4px}
+.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.field > label{font-size:12px;color:var(--text-dim);font-weight:500}
+.field .hint{margin-top:2px;font-size:11.5px;color:var(--muted);line-height:1.65}
+.field .hint code{font-family:var(--mono);color:var(--green-bright)}
+.input-row{display:flex;gap:6px;align-items:stretch}
+.input-row input{flex:1;min-width:0}
+.input-row .btn{flex:none}
+.check-row{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-dim);cursor:pointer;margin:2px 0 14px;line-height:1.5}
+.check-row input{accent-color:var(--green);width:15px;height:15px;flex:none}
+.help-box{background:rgba(88,166,255,.05);border:1px solid rgba(88,166,255,.16);border-radius:10px;padding:11px 13px;font-size:12px;color:var(--text-dim);line-height:1.75}
+.help-title{font-weight:600;color:var(--text);margin-bottom:4px;font-size:12.5px}
+.help-box ul{padding-left:17px;margin:4px 0 8px}
+.help-box code{font-family:var(--mono);font-size:11.5px;color:var(--blue)}
+.help-links{display:flex;gap:16px;flex-wrap:wrap}
+.help-links a{color:var(--blue);text-decoration:none}
+.help-links a:hover{text-decoration:underline}
+.commit-file{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;background:rgba(7,11,17,.7);border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-bottom:13px;word-break:break-all;line-height:1.5}
+.commit-file .ico{color:var(--blue);flex:none}
+.stat-add{color:#56d364;font-family:var(--mono);font-size:11.5px;margin-left:auto;flex:none}
+.stat-del{color:#ff7b72;font-family:var(--mono);font-size:11.5px;flex:none}
+.radio-row{display:flex;flex-direction:column;gap:8px}
+.radio-opt{display:flex;align-items:flex-start;gap:8px;padding:9px 11px;border:1px solid var(--line-2);border-radius:9px;cursor:pointer;font-size:12.5px;transition:border-color .15s,background .15s;color:var(--text-dim)}
+.radio-opt:hover{border-color:#3a4d66}
+.radio-opt:has(input:checked){border-color:rgba(63,185,80,.5);background:rgba(63,185,80,.06);color:var(--text)}
+.radio-opt > input{margin-top:2px;accent-color:var(--green);flex:none}
+.radio-opt code{font-family:var(--mono);font-size:11.5px;color:var(--green-bright);background:rgba(63,185,80,.1);padding:1px 5px;border-radius:4px}
+.ro-body{flex:1;display:flex;flex-direction:column;gap:7px;min-width:0;line-height:1.5}
+.ro-body input[type="text"]{font-size:12.5px;padding:7px 10px}
+.ro-body input[type="text"]:disabled{opacity:.45}
+.repo-modal{display:flex;flex-direction:column;gap:10px}
+.repo-list{display:flex;flex-direction:column;gap:6px;max-height:48vh;overflow-y:auto;padding-right:2px}
+.repo-item{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:rgba(12,18,27,.6);cursor:pointer;text-align:left;transition:.15s;width:100%}
+.repo-item:hover{border-color:rgba(63,185,80,.4);background:rgba(63,185,80,.06)}
+.ri-top{display:flex;align-items:center;gap:8px;min-width:0;width:100%}
+.ri-top .ico{color:var(--blue);flex:none}
+.ri-name{font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ri-desc{font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}
+.ri-meta{font-size:11px;color:var(--muted);font-family:var(--mono);display:flex;gap:12px;flex-wrap:wrap}
+.hint{font-size:12px;color:var(--muted);padding:10px 2px;line-height:1.6}
+.hint.err{color:#ff7b72}
+
+/* ================= 历史抽屉 ================= */
+.history-backdrop{position:fixed;inset:60px 0 0 0;background:rgba(2,5,9,.5);z-index:44;opacity:0;pointer-events:none;transition:opacity .2s}
+.history-backdrop.show{opacity:1;pointer-events:auto}
+.history-panel{position:fixed;top:60px;right:0;bottom:0;width:min(400px,92vw);background:rgba(12,18,27,.97);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-left:1px solid var(--line-2);z-index:45;transform:translateX(102%);transition:transform .24s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;box-shadow:-20px 0 50px -20px rgba(0,0,0,.6)}
+.history-panel.open{transform:translateX(0)}
+.hp-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);flex:none}
+.hp-head strong{font-size:14px;display:block}
+.hp-file{font-family:var(--mono);font-size:11px;color:var(--muted);word-break:break-all;display:block;margin-top:3px}
+.hp-body{flex:1;overflow-y:auto;padding:10px 10px 20px;display:flex;flex-direction:column;gap:6px}
+.h-item{display:flex;gap:10px;padding:10px;border:1px solid transparent;border-radius:10px;cursor:pointer;transition:.12s;align-items:flex-start}
+.h-item:hover{background:rgba(110,118,129,.1);border-color:var(--line-2)}
+.h-item img{width:26px;height:26px;border-radius:50%;flex:none;border:1px solid var(--line-2);display:block}
+.h-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.h-msg{font-size:12.5px;color:var(--text);overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;word-break:break-word;line-height:1.5}
+.h-meta{font-size:11px;color:var(--muted);font-family:var(--mono);display:flex;gap:8px;flex-wrap:wrap}
+.h-load{flex:none;align-self:center;font-size:11px;color:var(--blue);background:rgba(88,166,255,.08);border:1px solid rgba(88,166,255,.25);padding:4px 9px;border-radius:7px;cursor:pointer}
+.h-load:hover{background:rgba(88,166,255,.18)}
+
+/* ================= 提示 / 进度 ================= */
+#toastRoot{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:200;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:max-content;max-width:92vw}
+.toast{display:flex;align-items:center;gap:9px;background:rgba(18,26,38,.97);border:1px solid var(--line-2);color:var(--text);font-size:12.5px;padding:10px 15px;border-radius:11px;box-shadow:0 14px 40px -10px rgba(0,0,0,.7);animation:toastIn .22s;max-width:92vw;word-break:break-word;line-height:1.5}
+@keyframes toastIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.toast.success{border-color:rgba(63,185,80,.45)}
+.toast.error{border-color:rgba(248,81,73,.5)}
+.toast.out{opacity:0;transform:translateY(6px);transition:.25s}
+.t-ico{width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none;background:rgba(88,166,255,.2);color:var(--blue);font-family:var(--mono)}
+.toast.success .t-ico{background:rgba(63,185,80,.2);color:var(--green-bright)}
+.toast.error .t-ico{background:rgba(248,81,73,.2);color:#ff7b72}
+#progress{position:fixed;top:0;left:0;right:0;height:2px;z-index:150;opacity:0;transition:opacity .2s;pointer-events:none;overflow:hidden}
+#progress.active{opacity:1}
+#progress::after{content:'';position:absolute;top:0;bottom:0;width:40%;background:linear-gradient(90deg,transparent,var(--green-bright),var(--blue),transparent);animation:prog 1.1s linear infinite}
+@keyframes prog{from{left:-40%}to{left:100%}}
+
+/* ================= 响应式 ================= */
+.only-mobile{display:none}
+.sb-backdrop{display:none}
+@media (max-width:900px){
+  .only-mobile{display:inline-flex}
+  .app{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:60px;left:0;bottom:0;width:min(320px,86vw);z-index:55;transform:translateX(-102%);transition:transform .24s cubic-bezier(.2,.8,.2,1);background:rgba(11,16,24,.985);box-shadow:24px 0 60px -20px rgba(0,0,0,.7)}
+  body.sb-open .sidebar{transform:translateX(0)}
+  .sb-backdrop{display:block;position:fixed;inset:60px 0 0 0;background:rgba(2,5,9,.55);z-index:54;opacity:0;pointer-events:none;transition:.2s}
+  body.sb-open .sb-backdrop{opacity:1;pointer-events:auto}
+  .steps{grid-template-columns:1fr}
+  .step p{min-height:0}
+  .rate-chip{display:none}
+  .editor-head{padding:10px 14px}
+  .editor-status{padding:0 14px;gap:10px}
+  .brand-text span{display:none}
+  .brand-text strong{font-size:14px}
+  .topbar{padding:0 12px;gap:9px}
+  .empty-state{padding:24px 16px}
+}
+@media (max-width:560px){
+  .u-name{display:none}
+  .user-chip{padding:4px 8px 4px 5px}
+  .chip-dim{padding:5px 9px}
+  .chip-dim span:last-child{display:none}
+  .brand-text{display:none}
+  .editor-actions .btn span{display:none}
+  .editor-actions .btn{padding:7px 9px}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG 图标库 ===== -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></symbol>
+    <symbol id="i-branch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+    <symbol id="i-file" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.34-5.66"/><path d="M20 4v4h-4"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2"/><path d="M15.5 7.5l3 3L22 7l-3-3-3.5 3.5"/><circle cx="7.5" cy="16.5" r="5"/><path d="M11.5 12.5L15.5 7.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="6" y1="6" x2="18" y2="18"/><line x1="18" y1="6" x2="6" y2="18"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/><path d="M10 11v6M14 11v6"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 20h16"/></symbol>
+    <symbol id="i-star" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 17l-5.4 2.8 1.1-6.1L3.2 9.4l6.1-.8z"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/></symbol>
+    <symbol id="i-clip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="16" rx="2"/><path d="M9 5V4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v1"/><line x1="9" y1="12" x2="15" y2="12"/><line x1="9" y1="16" x2="13" y2="16"/></symbol>
+  </defs>
+</svg>
+
+<!-- ===== 顶部进度条 ===== -->
+<div id="progress"></div>
+
+<!-- ===== 顶栏 ===== -->
+<header class="topbar">
+  <button class="icon-btn only-mobile" id="btnSidebar" title="打开文件面板" data-i18n-title="ui.sidebar.open" type="button"><svg class="ico"><use href="#i-menu"/></svg></button>
+  <div class="brand">
+    <div class="brand-mark"><svg><use href="#i-branch"/></svg></div>
+    <div class="brand-text">
+      <strong data-i18n="brand.title">GitHub 仓库工作台</strong>
+      <span data-i18n="brand.sub">Token 驱动的在线读写 · 纯前端 · 无需后端</span>
+    </div>
+  </div>
+  <div class="topbar-right">
+    <span class="rate-chip" id="rateChip" hidden></span>
+    <div id="userChip"></div>
+    <button class="btn ghost sm" id="btnLang" type="button" title="切换语言 / Switch language"><svg class="ico"><use href="#i-globe"/></svg><span id="langLabel">EN</span></button>
+    <button class="btn primary sm" id="btnToken" type="button"><svg class="ico"><use href="#i-key"/></svg><span data-i18n="ui.token.setup">设置 Token</span></button>
+  </div>
+</header>
+
+<!-- ===== 主体 ===== -->
+<div class="app">
+  <!-- 侧栏 -->
+  <aside class="sidebar" id="sidebar">
+    <section class="sb-section">
+      <div class="sb-label"><span data-i18n="ui.repo">仓库</span><button class="link-btn" id="btnMyRepos" type="button" data-i18n="ui.myrepos">我的仓库</button></div>
+      <form id="repoForm" class="repo-form" autocomplete="off">
+        <input id="repoInput" type="text" placeholder="owner/repo 或 GitHub 链接" data-i18n-ph="ui.repo.placeholder" spellcheck="false">
+        <button class="btn primary sm" id="repoConnectBtn" type="submit" data-i18n="common.connect">连接</button>
+      </form>
+      <div id="repoCard"></div>
+    </section>
+
+    <section class="sb-section" id="branchSection" hidden>
+      <div class="sb-label"><span data-i18n="ui.branch">分支</span></div>
+      <div class="select-wrap"><select id="branchSelect" title="切换分支"></select></div>
+    </section>
+
+    <section class="sb-section" id="treeSection" hidden>
+      <div class="sb-label">
+        <span data-i18n="ui.files">文件</span>
+        <span class="sb-actions">
+          <button class="icon-btn sm" id="btnNewFile" title="新建文件" data-i18n-title="ui.newfile.title" type="button"><svg class="ico"><use href="#i-plus"/></svg></button>
+          <button class="icon-btn sm" id="btnRefresh" title="刷新仓库与目录" data-i18n-title="ui.refresh.title" type="button"><svg class="ico"><use href="#i-refresh"/></svg></button>
+        </span>
+      </div>
+      <div class="breadcrumb" id="treeBreadcrumb"></div>
+      <ul class="file-list" id="fileList"></ul>
+    </section>
+  </aside>
+  <div class="sb-backdrop" id="sbBackdrop"></div>
+
+  <!-- 主区域 -->
+  <main class="main">
+    <!-- 欢迎 / 空状态 -->
+    <div class="empty-state" id="mainEmpty"></div>
+
+    <!-- 编辑器 -->
+    <div class="editor-view" id="editorView" hidden>
+      <div class="editor-head">
+        <div class="file-meta">
+          <div class="file-path" id="filePath"></div>
+          <div class="file-sub" id="fileSub"></div>
+        </div>
+        <div class="editor-actions">
+          <button id="btnHistory" class="btn ghost sm" title="查看该文件的提交历史" data-i18n-title="ui.history.title" type="button"><svg class="ico"><use href="#i-clock"/></svg><span data-i18n="ui.history">历史</span></button>
+          <button id="btnDownload" class="btn ghost sm" title="下载当前文件" data-i18n-title="ui.download.title" type="button"><svg class="ico"><use href="#i-download"/></svg><span data-i18n="ui.download">下载</span></button>
+          <button id="btnDelete" class="btn danger-ghost sm" title="删除该文件" data-i18n-title="ui.delete.title" type="button"><svg class="ico"><use href="#i-trash"/></svg><span data-i18n="ui.delete">删除</span></button>
+          <button id="btnSave" class="btn primary sm" title="保存并提交（Ctrl / ⌘ + S）" data-i18n-title="ui.save.title" type="button"><svg class="ico"><use href="#i-check"/></svg><span data-i18n="ui.save">保存提交</span></button>
+        </div>
+      </div>
+      <div class="editor-body">
+        <div class="gutter" id="gutter"><pre id="gutterInner"></pre></div>
+        <textarea id="editor" spellcheck="false" wrap="off" autocapitalize="off" autocomplete="off" placeholder="在这里输入文件内容…" data-i18n-ph="ui.editor.placeholder"></textarea>
+        <div class="binary-note" id="binaryNote" hidden></div>
+      </div>
+      <div class="editor-status">
+        <span id="statusDirty"></span>
+        <span id="statusInfo"></span>
+        <span id="statusLang"></span>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- ===== 历史抽屉 ===== -->
+<div class="history-backdrop" id="historyBackdrop"></div>
+<aside class="history-panel" id="historyPanel">
+  <div class="hp-head">
+    <div><strong data-i18n="ui.history.title2">提交历史</strong><span class="hp-file" id="hpFile"></span></div>
+    <button class="icon-btn sm" id="btnCloseHistory" title="关闭" data-i18n-title="common.close" type="button"><svg class="ico"><use href="#i-x"/></svg></button>
+  </div>
+  <div class="hp-body" id="historyBody"></div>
+</aside>
+
+<!-- ===== 弹窗 / 提示 ===== -->
+<div id="modalRoot"></div>
+<div id="toastRoot"></div>
+
+<script>
+/* =========================================================
+ * GitHub 仓库工作台 —— 纯前端单文件应用（中 / 英 双语）
+ * 直接调用 GitHub REST API v3（api.github.com），Token 只保存在本机浏览器
+ * ========================================================= */
+'use strict';
+
+const $ = (sel, el = document) => el.querySelector(sel);
+const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
+
+const LS = { token: 'ghw.token', remember: 'ghw.remember', repo: 'ghw.repo', lang: 'ghw.lang' };
+
+const state = {
+  lang: 'zh',
+  token: '',
+  user: null,
+  owner: '',
+  name: '',
+  repoInfo: null,
+  empty: false,
+  branches: [],      // [{ name, sha }]
+  branch: '',
+  path: [],          // 当前目录的路径段
+  items: [],         // 当前目录内容
+  file: null,        // { path, sha, size, text, original, binary, isNew }
+  history: [],
+  historyOpen: false,
+  myRepos: null,
+  rate: null,
+  saving: false,
+};
+
+/* ================= 多语言词典 ================= */
+const I18N = {
+  zh: {
+    'doc.title': 'GitHub 仓库工作台 · Token 读写',
+    'common.cancel': '取消',
+    'common.confirm': '确认',
+    'common.close': '关闭',
+    'common.connect': '连接',
+    'common.loading': '加载中…',
+
+    'ui.sidebar.open': '打开文件面板',
+    'brand.title': 'GitHub 仓库工作台',
+    'brand.sub': 'Token 驱动的在线读写 · 纯前端 · 无需后端',
+    'ui.token.setup': '设置 Token',
+    'ui.token.settings': 'Token 设置',
+    'ui.token.disconnected': '未连接 Token',
+    'ui.repo': '仓库',
+    'ui.myrepos': '我的仓库',
+    'ui.repo.placeholder': 'owner/repo 或 GitHub 链接',
+    'ui.branch': '分支',
+    'ui.files': '文件',
+    'ui.newfile.title': '新建文件',
+    'ui.refresh.title': '刷新仓库与目录',
+    'ui.history': '历史',
+    'ui.history.title': '查看该文件的提交历史',
+    'ui.history.title2': '提交历史',
+    'ui.download': '下载',
+    'ui.download.title': '下载当前文件',
+    'ui.delete': '删除',
+    'ui.delete.title': '删除该文件',
+    'ui.save': '保存提交',
+    'ui.save.title': '保存并提交（Ctrl / ⌘ + S）',
+    'ui.editor.placeholder': '在这里输入文件内容…',
+    'ui.lang.switch': '切换语言',
+    'ui.lang.name': 'EN',
+
+    'status.modified': '已修改 · 未保存',
+    'status.new.unsaved': '新文件 · 尚未提交',
+    'status.new.empty': '新文件 · 尚未写入内容',
+    'status.clean': '与仓库一致',
+    'status.binary': '二进制',
+    'status.lines': '{0} 行 · {1} 字符',
+    'file.sub.new': '新文件 · 尚未提交 · 分支 {0}',
+    'file.sub.info': '{0} · {1} · 分支 {2}',
+    'binary.note.title': '是二进制文件（{0}）',
+    'binary.note.desc': '无法在浏览器中作为文本编辑。可点击右上角「下载」保存到本地，或查看提交历史。',
+    'tree.root': 'root',
+    'tree.empty.repo': '空仓库，还没有任何文件',
+    'tree.empty.repo.cta': '新建第一个文件 →',
+    'tree.empty.dir': '这个目录是空的',
+    'tree.empty.dir.cta': '在这里新建文件 →',
+
+    'hero.h1.pre': '在浏览器里',
+    'hero.h1.grad': '读取与修改',
+    'hero.h1.post': 'GitHub 仓库',
+    'hero.sub': '填入 Token 连接账号，选择仓库与分支，像本地编辑器一样浏览文件、在线编辑并提交 Commit。所有请求直达 api.github.com，不经过任何第三方服务器。',
+    'step1.title': '配置 Token',
+    'step1.done': '已连接 <strong style="color:var(--green-bright)">{0}</strong>',
+    'step1.desc': 'Fine-grained Token 授予 Contents 读写权限即可，仅保存在本机浏览器。',
+    'step1.btn.done': '更换 Token',
+    'step1.btn': '设置 Token',
+    'step2.title': '选择仓库',
+    'step2.done': '当前仓库：<strong style="color:var(--text)">{0}</strong>',
+    'step2.desc': '输入 owner/repo 或 GitHub 链接，也可以从「我的仓库」里挑选。',
+    'step2.btn': '我的仓库',
+    'step3.title': '读写文件',
+    'step3.desc': '点击左侧文件树读取内容；编辑后点「保存提交」（Ctrl / ⌘ + S）写入仓库，也支持新建、删除和恢复历史版本。',
+    'step3.btn': '新建文件',
+    'term.title': 'github-workbench — 快速开始',
+    'term.1': '粘贴 Token 并验证',
+    'term.2': '连接目标仓库',
+    'term.3': '选择文件 → 编辑 → 提交',
+    'term.done': '✓ 已连接 {0}',
+    'term.connected': '✓ {0}',
+    'term.todo': '… 待完成',
+    'term.comment': '另支持：新建文件 · 删除文件 · 查看提交历史并恢复旧版本 · 新建分支提交',
+
+    'token.title.set': '设置 GitHub Token',
+    'token.title.edit': 'Token 设置',
+    'token.desc': '本页面直接调用 GitHub 官方 REST API。Token 只保存在当前浏览器，只会发送给 <code>api.github.com</code>，不经过任何第三方服务器。',
+    'token.desc.current': '当前已连接 <code>@{0}</code>，留空则保留现有 Token。',
+    'token.label': 'Personal Access Token',
+    'token.clip': '剪贴板',
+    'token.clip.title': '从剪贴板读取 Token',
+    'token.hide': '隐藏',
+    'token.show': '显示',
+    'token.hint': '默认以普通文本输入，保证长按可粘贴；粘贴完成后可点「隐藏」遮罩。若安全键盘仍禁用长按粘贴，点「剪贴板」按钮直接读取，或在系统输入法中切换为普通键盘。',
+    'token.remember': '记住 Token（保存在本浏览器 localStorage，下次打开自动连接）',
+    'token.help.title': 'Token 需要什么权限？',
+    'token.help.fg': '<strong>Fine-grained token（推荐）</strong>：Repository access 选择目标仓库，Permissions → Contents 设为 <strong>Read and write</strong>（Metadata 保持默认只读即可）。',
+    'token.help.classic': '<strong>Classic token</strong>：勾选 <code>repo</code> 范围（仅操作公开仓库可只勾 <code>public_repo</code>）。',
+    'token.link.fg': '创建 Fine-grained Token ↗',
+    'token.link.classic': '创建 Classic Token ↗',
+    'token.clear': '清除已保存 Token',
+    'token.verify': '验证并连接',
+    'token.verifying': '验证中…',
+    'token.need': '请输入 Token',
+    'token.connected': '已连接 GitHub：{0}',
+    'token.invalid.saved': '已保存的 Token 已失效，请重新设置',
+    'token.fail': 'Token 验证失败：{0}',
+    'token.cleared': '已清除 Token 与仓库连接',
+    'token.clip.ok': '已从剪贴板读取',
+    'token.clip.empty': '剪贴板为空',
+    'token.clip.unsupported': '当前环境不支持读取剪贴板，请长按输入框手动粘贴',
+    'token.clip.fail': '剪贴板读取失败：请长按输入框手动粘贴，或切换普通输入法',
+    'token.auto': '已自动连接 GitHub：{0}',
+
+    'err.unknown': '未知错误',
+    'err.network': '网络请求失败，请检查网络连接',
+    'err.401': 'Token 无效或已过期，请重新设置 Token',
+    'err.403.rate': 'API 调用次数已达上限，请稍后再试',
+    'err.403': '没有权限：{0}（请确认 Token 对该仓库拥有 Contents 读写权限）',
+    'err.404': '未找到资源或无权访问（{0}）',
+    'err.409': '提交冲突：文件在远端已被修改，请重新读取后再提交',
+    'err.422': '请求参数校验失败',
+    'err.fail': '请求失败',
+
+    'repo.format': '仓库格式应为 owner/repo 或 GitHub 链接',
+    'repo.needtoken': '请先设置 GitHub Token',
+    'repo.dirty.title': '放弃未保存的修改？',
+    'repo.dirty.msg': '切换仓库将丢失编辑器里尚未提交的修改。',
+    'repo.dirty.confirm': '放弃并切换',
+    'repo.connecting': '连接中…',
+    'repo.connected': '已连接仓库 {0}',
+    'repo.fail.404': '未找到仓库，或当前 Token 无权访问它（私有仓库需授予 repo / Contents 权限）',
+    'repo.fail': '连接仓库失败：{0}',
+
+    'dir.fail': '读取目录失败：{0}',
+    'branch.dirty.msg': '切换到分支「{0}」会关闭当前文件，尚未提交的修改将丢失。',
+    'branch.switched': '已切换到分支 {0}',
+    'refresh.done': '已刷新仓库信息与目录',
+    'refresh.fail': '刷新失败：{0}',
+
+    'file.dirty.msg': '「{0}」有尚未提交的修改，打开其他文件将丢失这些修改。',
+    'file.dirty.confirm': '放弃修改',
+    'file.fail': '读取文件失败：{0}',
+
+    'commit.nodiff': '文件内容没有变化，无需提交',
+    'commit.default.new': '新增 {0}',
+    'commit.default.edit': '更新 {0}',
+    'commit.msg.label': '提交信息（Commit message）',
+    'commit.msg.ph': '描述这次修改…',
+    'commit.target': '提交目标',
+    'commit.target.current': '直接提交到当前分支',
+    'commit.target.new': '新建分支后提交（不影响当前分支）',
+    'commit.target.newph': '例如 update-readme 或 feat/docs',
+    'commit.hint.empty': '空仓库：提交后将自动创建默认分支 {0}',
+    'commit.hint': '提交会直接写入 GitHub 仓库，并生成一条新的 Commit。',
+    'commit.title.new': '提交新文件',
+    'commit.title.edit': '提交修改',
+    'commit.submit': '确认提交',
+    'commit.submitting': '提交中…',
+    'commit.needmsg': '请填写提交信息',
+    'branch.exists': '该分支已存在，请换一个分支名',
+    'commit.done': '已提交到 {0} · {1}',
+    'commit.err.nohead': '无法获取当前分支的最新提交',
+    'commit.err.branch.created': '分支 {0} 已创建，但文件提交失败：{1}。可直接重试提交。',
+    'commit.err.422.edit': '目标分支上找不到该文件（可能已被重命名或删除），请刷新后重试',
+    'commit.err.422.new': '同名文件已存在，请从左侧文件列表直接打开它',
+    'commit.fail': '提交失败：{0}',
+
+    'delete.title': '删除文件',
+    'delete.desc': '将从分支 {0} 删除以下文件，并生成一条删除 Commit：',
+    'delete.msg.label': '提交信息',
+    'delete.default': '删除 {0}',
+    'delete.confirm': '确认删除',
+    'delete.deleting': '删除中…',
+    'delete.done': '文件已删除并提交',
+    'delete.fail': '删除失败：{0}',
+
+    'history.loading': '正在加载提交历史…',
+    'history.empty': '暂无提交记录',
+    'history.loadfail': '加载失败：{0}',
+    'history.load': '载入',
+    'history.overwrite.title': '放弃未保存的修改？',
+    'history.overwrite.msg': '载入历史版本会覆盖编辑器中的当前内容。',
+    'history.overwrite.confirm': '覆盖并载入',
+    'history.notfile': '该历史版本不是文件',
+    'history.binary': '该历史版本是二进制文件，无法载入编辑器',
+    'history.loaded': '已载入 {0} 版本的内容，保存后将生成新提交',
+    'history.loadfail2': '载入历史版本失败：{0}',
+
+    'new.needrepo': '请先连接一个仓库',
+    'new.dirty.msg': '当前文件「{0}」有尚未提交的修改，创建新文件将丢失这些修改。',
+    'new.dirty.confirm': '放弃并新建',
+    'new.title': '新建文件',
+    'new.label': '文件路径（相对于仓库根目录）',
+    'new.ph': '例如 docs/guide.md',
+    'new.hint': '用 / 分隔目录，例如 src/utils/helper.js。创建后在编辑器中写入内容，点击「保存提交」即会推送到分支 {0}。',
+    'new.btn': '创建并编辑',
+    'new.needpath': '请输入文件路径',
+    'new.baddot': '路径中不能包含 . 或 ..',
+    'new.badchar': '路径中包含非法字符',
+    'new.isdir': '该路径是一个目录，请输入文件名',
+    'new.created': '已创建草稿，输入内容后点击「保存提交」',
+
+    'repos.title': '我的仓库',
+    'repos.filter': '输入名称 / 语言筛选仓库…',
+    'repos.loading': '正在加载仓库列表…',
+    'repos.note': '最多显示最近更新的 100 个仓库（含私有仓库，取决于 Token 的访问范围）',
+    'repos.nomatch': '没有匹配的仓库',
+    'repos.loadfail': '加载失败：{0}',
+    'repos.updated': '更新于 {0}',
+    'repos.dirty.msg': '「{0}」有尚未提交的修改，切换仓库会丢失它们。',
+    'repos.dirty.confirm': '放弃并继续',
+
+    'dl.started': '已开始下载 {0}',
+    'dl.fail': '下载失败：{0}',
+
+    'repo.no.desc': '暂无仓库描述',
+    'sidebar.hint.noauth': '先完成 Token 设置，再输入 owner/repo 连接仓库。',
+    'sidebar.hint.auth': '输入仓库路径，或点击右上角「我的仓库」选择要读写的仓库。',
+    'rate.title': '当前 Token 的 GitHub API 每小时剩余调用次数',
+
+    'time.now': '刚刚',
+    'time.min': '{0} 分钟前',
+    'time.hour': '{0} 小时前',
+    'time.day': '{0} 天前',
+
+    'br.empty': '请输入新分支名称',
+    'br.space': '分支名不能包含空格',
+    'br.badchar': '分支名包含非法字符（~ ^ : ? * [ \\）',
+    'br.startend': '分支名不能以 . 或 / 开头，也不能以 . 或 .lock 结尾',
+    'br.format': '分支名格式不合法',
+    'br.at': '分支名不能是 @',
+    'br.long': '分支名过长',
+
+    'lang.switched.zh': '已切换为中文',
+    'lang.switched.en': 'Switched to English',
+  },
+
+  en: {
+    'doc.title': 'GitHub Repo Workbench · Token Read/Write',
+    'common.cancel': 'Cancel',
+    'common.confirm': 'Confirm',
+    'common.close': 'Close',
+    'common.connect': 'Connect',
+    'common.loading': 'Loading…',
+
+    'ui.sidebar.open': 'Open file panel',
+    'brand.title': 'GitHub Repo Workbench',
+    'brand.sub': 'Token-powered online read & write · Pure frontend · No backend',
+    'ui.token.setup': 'Set Token',
+    'ui.token.settings': 'Token Settings',
+    'ui.token.disconnected': 'No token connected',
+    'ui.repo': 'Repository',
+    'ui.myrepos': 'My repos',
+    'ui.repo.placeholder': 'owner/repo or GitHub URL',
+    'ui.branch': 'Branch',
+    'ui.files': 'Files',
+    'ui.newfile.title': 'New file',
+    'ui.refresh.title': 'Refresh repo & directory',
+    'ui.history': 'History',
+    'ui.history.title': 'View commit history of this file',
+    'ui.history.title2': 'Commit History',
+    'ui.download': 'Download',
+    'ui.download.title': 'Download current file',
+    'ui.delete': 'Delete',
+    'ui.delete.title': 'Delete this file',
+    'ui.save': 'Save & Commit',
+    'ui.save.title': 'Save and commit (Ctrl / ⌘ + S)',
+    'ui.editor.placeholder': 'Type file content here…',
+    'ui.lang.switch': 'Switch language',
+    'ui.lang.name': '中文',
+
+    'status.modified': 'Modified · unsaved',
+    'status.new.unsaved': 'New file · not committed',
+    'status.new.empty': 'New file · empty',
+    'status.clean': 'Up to date with repo',
+    'status.binary': 'Binary',
+    'status.lines': '{0} lines · {1} chars',
+    'file.sub.new': 'New file · not committed · branch {0}',
+    'file.sub.info': '{0} · {1} · branch {2}',
+    'binary.note.title': 'is a binary file ({0})',
+    'binary.note.desc': 'It can\'t be edited as text in the browser. Use "Download" at the top right to save it locally, or check its commit history.',
+    'tree.root': 'root',
+    'tree.empty.repo': 'Empty repository — no files yet',
+    'tree.empty.repo.cta': 'Create the first file →',
+    'tree.empty.dir': 'This directory is empty',
+    'tree.empty.dir.cta': 'Create a file here →',
+
+    'hero.h1.pre': 'Read & edit ',
+    'hero.h1.grad': 'GitHub repositories',
+    'hero.h1.post': ' in your browser',
+    'hero.sub': 'Enter a token to connect your account, pick a repository and branch, then browse files, edit online and commit — just like a local editor. Every request goes straight to api.github.com, with no third-party server involved.',
+    'step1.title': 'Set up a token',
+    'step1.done': 'Connected as <strong style="color:var(--green-bright)">{0}</strong>',
+    'step1.desc': 'A fine-grained token with Contents read/write access is enough — stored only in this browser.',
+    'step1.btn.done': 'Change token',
+    'step1.btn': 'Set token',
+    'step2.title': 'Pick a repository',
+    'step2.done': 'Current repo: <strong style="color:var(--text)">{0}</strong>',
+    'step2.desc': 'Enter owner/repo or a GitHub URL, or pick one from "My repos".',
+    'step2.btn': 'My repos',
+    'step3.title': 'Read & write files',
+    'step3.desc': 'Click a file in the tree to read it; edit and hit "Save & Commit" (Ctrl / ⌘ + S) to write back. Creating, deleting and restoring old versions are supported too.',
+    'step3.btn': 'New file',
+    'term.title': 'github-workbench — quick start',
+    'term.1': 'Paste token & verify',
+    'term.2': 'Connect repository',
+    'term.3': 'Pick a file → edit → commit',
+    'term.done': '✓ connected {0}',
+    'term.connected': '✓ {0}',
+    'term.todo': '… pending',
+    'term.comment': 'Also: new file · delete file · history & restore · commit to a new branch',
+
+    'token.title.set': 'Set GitHub Token',
+    'token.title.edit': 'Token Settings',
+    'token.desc': 'This page calls the official GitHub REST API directly. Your token stays in this browser only and is sent only to <code>api.github.com</code> — never to any third-party server.',
+    'token.desc.current': 'Currently connected as <code>@{0}</code>; leave blank to keep the existing token.',
+    'token.label': 'Personal Access Token',
+    'token.clip': 'Clipboard',
+    'token.clip.title': 'Read token from clipboard',
+    'token.hide': 'Hide',
+    'token.show': 'Show',
+    'token.hint': 'Plain text input is used by default so long-press paste keeps working; tap "Hide" to mask it after pasting. If a secure keyboard still blocks paste, tap "Clipboard" to read it directly, or switch to a regular keyboard.',
+    'token.remember': 'Remember token (saved in this browser\'s localStorage; auto-connect next time)',
+    'token.help.title': 'What permissions does the token need?',
+    'token.help.fg': '<strong>Fine-grained token (recommended)</strong>: under Repository access pick the target repo, and set Permissions → Contents to <strong>Read and write</strong> (Metadata stays read-only by default).',
+    'token.help.classic': '<strong>Classic token</strong>: check the <code>repo</code> scope (<code>public_repo</code> alone is enough for public repositories).',
+    'token.link.fg': 'Create fine-grained token ↗',
+    'token.link.classic': 'Create classic token ↗',
+    'token.clear': 'Clear saved token',
+    'token.verify': 'Verify & Connect',
+    'token.verifying': 'Verifying…',
+    'token.need': 'Please enter a token',
+    'token.connected': 'Connected to GitHub: {0}',
+    'token.invalid.saved': 'The saved token is no longer valid, please set it again',
+    'token.fail': 'Token verification failed: {0}',
+    'token.cleared': 'Token and repository connection cleared',
+    'token.clip.ok': 'Read from clipboard',
+    'token.clip.empty': 'Clipboard is empty',
+    'token.clip.unsupported': 'Clipboard reading isn\'t supported here — long-press the input to paste manually',
+    'token.clip.fail': 'Couldn\'t read the clipboard: long-press the input to paste manually, or switch to a regular keyboard',
+    'token.auto': 'Auto-connected to GitHub: {0}',
+
+    'err.unknown': 'Unknown error',
+    'err.network': 'Network request failed, please check your connection',
+    'err.401': 'Invalid or expired token, please set it again',
+    'err.403.rate': 'API rate limit reached, please try again later',
+    'err.403': 'Permission denied: {0} (make sure the token has Contents read/write access to this repo)',
+    'err.404': 'Resource not found or access denied ({0})',
+    'err.409': 'Commit conflict: the file was changed remotely — reload it and try again',
+    'err.422': 'Request validation failed',
+    'err.fail': 'Request failed',
+
+    'repo.format': 'Repository must be owner/repo or a GitHub URL',
+    'repo.needtoken': 'Please set a GitHub token first',
+    'repo.dirty.title': 'Discard unsaved changes?',
+    'repo.dirty.msg': 'Switching repositories will lose the uncommitted changes in the editor.',
+    'repo.dirty.confirm': 'Discard & switch',
+    'repo.connecting': 'Connecting…',
+    'repo.connected': 'Connected to {0}',
+    'repo.fail.404': 'Repository not found, or the current token can\'t access it (private repos need repo / Contents permission)',
+    'repo.fail': 'Failed to connect: {0}',
+
+    'dir.fail': 'Failed to read directory: {0}',
+    'branch.dirty.msg': 'Switching to branch "{0}" closes the current file; uncommitted changes will be lost.',
+    'branch.switched': 'Switched to branch {0}',
+    'refresh.done': 'Repository info and directory refreshed',
+    'refresh.fail': 'Refresh failed: {0}',
+
+    'file.dirty.msg': '"{0}" has uncommitted changes; opening another file will lose them.',
+    'file.dirty.confirm': 'Discard changes',
+    'file.fail': 'Failed to read file: {0}',
+
+    'commit.nodiff': 'No changes to commit',
+    'commit.default.new': 'Add {0}',
+    'commit.default.edit': 'Update {0}',
+    'commit.msg.label': 'Commit message',
+    'commit.msg.ph': 'Describe this change…',
+    'commit.target': 'Commit target',
+    'commit.target.current': 'Commit directly to the current branch',
+    'commit.target.new': 'Commit to a new branch (current branch untouched)',
+    'commit.target.newph': 'e.g. update-readme or feat/docs',
+    'commit.hint.empty': 'Empty repo: the default branch {0} will be created on commit',
+    'commit.hint': 'The commit is written straight to GitHub and creates a new commit.',
+    'commit.title.new': 'Commit new file',
+    'commit.title.edit': 'Commit changes',
+    'commit.submit': 'Commit',
+    'commit.submitting': 'Committing…',
+    'commit.needmsg': 'Please enter a commit message',
+    'branch.exists': 'That branch already exists, pick another name',
+    'commit.done': 'Committed to {0} · {1}',
+    'commit.err.nohead': 'Can\'t get the latest commit of the current branch',
+    'commit.err.branch.created': 'Branch {0} was created but the file commit failed: {1}. You can retry the commit.',
+    'commit.err.422.edit': 'File not found on the target branch (maybe renamed or deleted) — refresh and retry',
+    'commit.err.422.new': 'A file with this name already exists — open it from the file list',
+    'commit.fail': 'Commit failed: {0}',
+
+    'delete.title': 'Delete file',
+    'delete.desc': 'This will delete the file below from branch {0} and create a delete commit:',
+    'delete.msg.label': 'Commit message',
+    'delete.default': 'Delete {0}',
+    'delete.confirm': 'Delete',
+    'delete.deleting': 'Deleting…',
+    'delete.done': 'File deleted and committed',
+    'delete.fail': 'Delete failed: {0}',
+
+    'history.loading': 'Loading commit history…',
+    'history.empty': 'No commits yet',
+    'history.loadfail': 'Failed to load: {0}',
+    'history.load': 'Load',
+    'history.overwrite.title': 'Discard unsaved changes?',
+    'history.overwrite.msg': 'Loading a historical version will overwrite the editor content.',
+    'history.overwrite.confirm': 'Overwrite & load',
+    'history.notfile': 'That revision is not a file',
+    'history.binary': 'That revision is a binary file and can\'t be loaded into the editor',
+    'history.loaded': 'Loaded content from {0}; saving will create a new commit',
+    'history.loadfail2': 'Failed to load revision: {0}',
+
+    'new.needrepo': 'Connect a repository first',
+    'new.dirty.msg': 'The current file "{0}" has uncommitted changes; creating a new file will lose them.',
+    'new.dirty.confirm': 'Discard & create',
+    'new.title': 'New file',
+    'new.label': 'File path (relative to repo root)',
+    'new.ph': 'e.g. docs/guide.md',
+    'new.hint': 'Use / to separate folders, e.g. src/utils/helper.js. Write the content in the editor and hit "Save & Commit" to push it to branch {0}.',
+    'new.btn': 'Create & Edit',
+    'new.needpath': 'Please enter a file path',
+    'new.baddot': 'Path can\'t contain . or ..',
+    'new.badchar': 'Path contains illegal characters',
+    'new.isdir': 'That path is a directory — enter a file name',
+    'new.created': 'Draft created — type the content, then hit "Save & Commit"',
+
+    'repos.title': 'My Repositories',
+    'repos.filter': 'Filter by name / language…',
+    'repos.loading': 'Loading repositories…',
+    'repos.note': 'Shows up to the 100 most recently updated repos (including private ones, depending on the token\'s access)',
+    'repos.nomatch': 'No matching repositories',
+    'repos.loadfail': 'Failed to load: {0}',
+    'repos.updated': 'Updated {0}',
+    'repos.dirty.msg': '"{0}" has uncommitted changes; switching repos will lose them.',
+    'repos.dirty.confirm': 'Discard & continue',
+
+    'dl.started': 'Downloading {0}',
+    'dl.fail': 'Download failed: {0}',
+
+    'repo.no.desc': 'No description',
+    'sidebar.hint.noauth': 'Set up a token first, then enter owner/repo to connect a repository.',
+    'sidebar.hint.auth': 'Enter a repo path, or click "My repos" at top right to choose a repository.',
+    'rate.title': 'Remaining GitHub API calls per hour for this token',
+
+    'time.now': 'just now',
+    'time.min': '{0} min ago',
+    'time.hour': '{0} h ago',
+    'time.day': '{0} d ago',
+
+    'br.empty': 'Enter a new branch name',
+    'br.space': 'Branch name can\'t contain spaces',
+    'br.badchar': 'Branch name contains illegal characters (~ ^ : ? * [ \\)',
+    'br.startend': 'Branch name can\'t start with . or /, or end with . or .lock',
+    'br.format': 'Invalid branch name',
+    'br.at': 'Branch name can\'t be @',
+    'br.long': 'Branch name is too long',
+
+    'lang.switched.zh': '已切换为中文',
+    'lang.switched.en': 'Switched to English',
+  },
+};
+
+function t(key, ...args) {
+  let s = (I18N[state.lang] && I18N[state.lang][key]) || I18N.zh[key] || key;
+  args.forEach((a, i) => { s = s.replaceAll('{' + i + '}', () => String(a)); });
+  return s;
+}
+
+function applyStaticI18n() {
+  document.documentElement.lang = state.lang === 'zh' ? 'zh-CN' : 'en';
+  document.title = t('doc.title');
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-title]').forEach(el => { el.title = t(el.dataset.i18nTitle); });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t(el.dataset.i18nPh); });
+  const lbl = $('#langLabel'); if (lbl) lbl.textContent = t('ui.lang.name');
+  const bl = $('#btnLang'); if (bl) bl.title = t('ui.lang.switch') + ' / ' + (state.lang === 'zh' ? 'Switch language' : '切换语言');
+  const bs = $('#btnSidebar'); if (bs) bs.title = t('ui.sidebar.open');
+  const bm = $('#branchSelect'); if (bm) bm.title = t('ui.branch');
+}
+
+function toggleLang() {
+  state.lang = state.lang === 'zh' ? 'en' : 'zh';
+  try { localStorage.setItem(LS.lang, state.lang); } catch (e) { /* ignore */ }
+  closeHistory();
+  applyStaticI18n();
+  renderAll();
+  toast(t(state.lang === 'zh' ? 'lang.switched.zh' : 'lang.switched.en'), 'success', 1600);
+}
+
+let modalState = null; // { resolve }
+let pendingCount = 0;
+let lastLineCount = 0;
+
+/* ================= 工具函数 ================= */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function shortSha(sha) { return sha ? String(sha).slice(0, 7) : '-------'; }
+function formatSize(n) {
+  if (n == null) return '—';
+  if (n < 1024) return n + ' B';
+  if (n < 1024 * 1024) return (n / 1024).toFixed(n < 10240 ? 1 : 0) + ' KB';
+  return (n / 1024 / 1024).toFixed(2) + ' MB';
+}
+const LANG_MAP = { js: 'JavaScript', mjs: 'JavaScript', cjs: 'JavaScript', jsx: 'JSX', ts: 'TypeScript', tsx: 'TSX', html: 'HTML', htm: 'HTML', css: 'CSS', scss: 'SCSS', less: 'Less', json: 'JSON', md: 'Markdown', mdx: 'MDX', py: 'Python', rb: 'Ruby', java: 'Java', kt: 'Kotlin', go: 'Go', rs: 'Rust', c: 'C', h: 'C', cpp: 'C++', cc: 'C++', hpp: 'C++', cs: 'C#', php: 'PHP', sh: 'Shell', bash: 'Bash', zsh: 'Zsh', yml: 'YAML', yaml: 'YAML', xml: 'XML', svg: 'SVG', sql: 'SQL', vue: 'Vue', svelte: 'Svelte', toml: 'TOML', ini: 'INI', conf: 'Config', txt: 'Text', log: 'Log', swift: 'Swift', dart: 'Dart', lua: 'Lua', r: 'R', pl: 'Perl', bat: 'Batch', ps1: 'PowerShell', gradle: 'Gradle' };
+function langOf(path) {
+  const name = path.split('/').pop() || '';
+  if (/^dockerfile$/i.test(name)) return 'Dockerfile';
+  if (/^makefile$/i.test(name)) return 'Makefile';
+  const ext = name.includes('.') ? name.split('.').pop().toLowerCase() : '';
+  return LANG_MAP[ext] || (ext ? ext.toUpperCase() : 'Text');
+}
+function timeAgo(iso) {
+  if (!iso) return '';
+  const tt = new Date(iso).getTime();
+  if (isNaN(tt)) return '';
+  const m = Math.floor((Date.now() - tt) / 60000);
+  if (m < 1) return t('time.now');
+  if (m < 60) return t('time.min', m);
+  const h = Math.floor(m / 60);
+  if (h < 24) return t('time.hour', h);
+  const d = Math.floor(h / 24);
+  if (d < 30) return t('time.day', d);
+  const dt = new Date(tt);
+  return dt.getFullYear() + '-' + String(dt.getMonth() + 1).padStart(2, '0') + '-' + String(dt.getDate()).padStart(2, '0');
+}
+function b64ToBytes(b64) {
+  const bin = atob(String(b64 || '').replace(/\s/g, ''));
+  const u8 = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+  return u8;
+}
+function encodeUtf8(str) {
+  const bytes = new TextEncoder().encode(str);
+  let bin = '';
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+function decodeMaybeBinary(bytes) {
+  const n = Math.min(bytes.length, 8000);
+  for (let i = 0; i < n; i++) if (bytes[i] === 0) return { binary: true, text: '' };
+  try {
+    const text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    return { binary: false, text };
+  } catch (e) {
+    return { binary: true, text: '' };
+  }
+}
+function repoPath() {
+  return '/repos/' + encodeURIComponent(state.owner) + '/' + encodeURIComponent(state.name);
+}
+function contentsUrl(path, ref) {
+  const segs = Array.isArray(path) ? path : String(path || '').split('/').filter(Boolean);
+  let url = repoPath() + '/contents' + (segs.length ? '/' + segs.map(encodeURIComponent).join('/') : '');
+  if (ref) url += '?ref=' + encodeURIComponent(ref);
+  return url;
+}
+function parseRepo(str) {
+  str = String(str || '').trim();
+  if (!str) return null;
+  let m = str.match(/github\.com\/([^\/\s#?]+)\/([^\/\s#?]+)/i);
+  if (m) return { owner: m[1], name: m[2].replace(/\.git$/i, '') };
+  m = str.match(/^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  if (m) return { owner: m[1], name: m[2] };
+  return null;
+}
+function validateBranchName(name) {
+  if (!name) return t('br.empty');
+  if (/\s/.test(name)) return t('br.space');
+  if (/[~^:?*\[\\]/.test(name)) return t('br.badchar');
+  if (name.startsWith('.') || name.startsWith('/') || name.endsWith('/') || name.endsWith('.') || name.endsWith('.lock')) return t('br.startend');
+  if (name.includes('..') || name.includes('//') || name.includes('@{')) return t('br.format');
+  if (name === '@') return t('br.at');
+  if (name.length > 100) return t('br.long');
+  return '';
+}
+function diffStat(a, b) {
+  if (a === b) return { add: 0, del: 0 };
+  const A = a.split('\n'), B = b.split('\n');
+  let s = 0;
+  while (s < A.length && s < B.length && A[s] === B[s]) s++;
+  let ea = A.length - 1, eb = B.length - 1;
+  while (ea >= s && eb >= s && A[ea] === B[eb]) { ea--; eb--; }
+  return { add: Math.max(0, eb - s + 1), del: Math.max(0, ea - s + 1) };
+}
+
+/* ================= Toast ================= */
+function toast(msg, type = 'info', dur = 3200) {
+  const root = $('#toastRoot');
+  while (root.children.length >= 3) root.firstElementChild.remove();
+  const el = document.createElement('div');
+  el.className = 'toast ' + type;
+  const ico = type === 'success' ? '✓' : type === 'error' ? '!' : 'i';
+  el.innerHTML = '<span class="t-ico">' + ico + '</span><span>' + esc(msg) + '</span>';
+  root.appendChild(el);
+  setTimeout(() => { el.classList.add('out'); setTimeout(() => el.remove(), 300); }, dur);
+}
+
+/* ================= GitHub API ================= */
+function setPending(d) {
+  pendingCount = Math.max(0, pendingCount + d);
+  const el = $('#progress');
+  if (el) el.classList.toggle('active', pendingCount > 0);
+}
+function updateRate(res) {
+  try {
+    const rem = res.headers.get('x-ratelimit-remaining');
+    const lim = res.headers.get('x-ratelimit-limit');
+    if (rem !== null && lim !== null) {
+      state.rate = { remaining: +rem, limit: +lim };
+      renderRate();
+    }
+  } catch (e) { /* ignore */ }
+}
+function friendlyError(e) {
+  if (!e) return t('err.unknown');
+  const raw = e.message || '';
+  const low = raw.toLowerCase();
+  if (e.status === 401) return t('err.401');
+  if (e.status === 403 && low.includes('rate limit')) return t('err.403.rate');
+  if (e.status === 403) return t('err.403', raw || 'Token');
+  if (e.status === 404) return t('err.404', raw || 'Not Found');
+  if (e.status === 409) return t('err.409');
+  if (e.status === 422) return raw || t('err.422');
+  if (e.status === 0) return raw || t('err.network');
+  return raw || t('err.fail');
+}
+async function gh(path, opts = {}) {
+  const method = opts.method || 'GET';
+  const body = opts.body;
+  const headers = {
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28',
+  };
+  if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
+  setPending(1);
+  let res;
+  try {
+    res = await fetch('https://api.github.com' + path, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+  } catch (netErr) {
+    setPending(-1);
+    const e = new Error(t('err.network')); e.status = 0; throw e;
+  }
+  setPending(-1);
+  updateRate(res);
+  if (!res.ok) {
+    let msg = '';
+    try { const j = await res.json(); msg = j.message || ''; } catch (_) { /* ignore */ }
+    const err = new Error(msg || ('HTTP ' + res.status));
+    err.status = res.status;
+    throw err;
+  }
+  if (res.status === 204) return null;
+  return res.json();
+}
+
+/* ================= 登录 / Token ================= */
+async function login(token, remember, { silent = false } = {}) {
+  token = String(token || '').trim();
+  if (!token) throw new Error(t('token.need'));
+  const prevToken = state.token, prevUser = state.user;
+  state.token = token;
+  try {
+    state.user = await gh('/user');
+  } catch (e) {
+    state.token = prevToken; state.user = prevUser;
+    throw e;
+  }
+  if (remember) localStorage.setItem(LS.token, token); else localStorage.removeItem(LS.token);
+  localStorage.setItem(LS.remember, remember ? '1' : '0');
+  renderHeader();
+  if (!silent) toast(t('token.connected', '@' + state.user.login), 'success');
+  return state.user;
+}
+
+function handleLogout() {
+  state.token = ''; state.user = null;
+  state.owner = ''; state.name = ''; state.repoInfo = null; state.empty = false;
+  state.branches = []; state.branch = ''; state.path = []; state.items = [];
+  state.file = null; state.history = []; state.rate = null; state.myRepos = null;
+  localStorage.removeItem(LS.token); localStorage.removeItem(LS.repo);
+  const ri = $('#repoInput'); if (ri) ri.value = '';
+  closeHistory(); closeModal(false);
+  renderAll();
+  toast(t('token.cleared'), 'success');
+}
+
+function openTokenModal() {
+  const hasToken = !!state.token;
+  const remember = localStorage.getItem(LS.remember) !== '0';
+  showModal({
+    title: hasToken ? t('token.title.edit') : t('token.title.set'),
+    body: `
+      <p class="modal-desc">${t('token.desc')}${hasToken ? ' ' + t('token.desc.current', esc(state.user.login)) : ''}</p>
+      <div class="field">
+        <label for="tokenInput">${t('token.label')}</label>
+        <div class="input-row">
+          <input type="text" id="tokenInput" class="mono" placeholder="github_pat_… 或 ghp_…" autocomplete="off" spellcheck="false" inputmode="text">
+          <button type="button" class="btn ghost sm" id="clipToken" title="${esc(t('token.clip.title'))}"><svg class="ico"><use href="#i-clip"/></svg><span>${t('token.clip')}</span></button>
+          <button type="button" class="btn ghost sm" id="toggleToken">${t('token.hide')}</button>
+        </div>
+        <div class="hint">${t('token.hint')}</div>
+      </div>
+      <label class="check-row"><input type="checkbox" id="rememberToken" ${remember ? 'checked' : ''}><span>${t('token.remember')}</span></label>
+      <div class="help-box">
+        <div class="help-title">${t('token.help.title')}</div>
+        <ul>
+          <li>${t('token.help.fg')}</li>
+          <li>${t('token.help.classic')}</li>
+        </ul>
+        <div class="help-links">
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${t('token.link.fg')}</a>
+          <a href="https://github.com/settings/tokens/new?scopes=repo&description=github-workbench" target="_blank" rel="noopener">${t('token.link.classic')}</a>
+        </div>
+      </div>`,
+    actions: [
+      ...(hasToken ? [{ label: t('token.clear'), class: 'ghost foot-left', onClick: handleLogout }] : []),
+      { label: t('common.cancel'), class: 'ghost', onClick: () => closeModal(false) },
+      { label: t('token.verify'), class: 'primary', id: 'tokenSaveBtn', onClick: handleTokenSave },
+    ],
+    onMount(root) {
+      const inp = $('#tokenInput', root), tg = $('#toggleToken', root), cp = $('#clipToken', root);
+      let hidden = false;
+      tg.addEventListener('click', () => {
+        hidden = !hidden;
+        inp.type = hidden ? 'password' : 'text';
+        tg.textContent = hidden ? t('token.show') : t('token.hide');
+      });
+      cp.addEventListener('click', async () => {
+        if (!navigator.clipboard || !navigator.clipboard.readText) {
+          toast(t('token.clip.unsupported'), 'error', 4000);
+          inp.focus();
+          return;
+        }
+        try {
+          const text = await navigator.clipboard.readText();
+          if (!text || !text.trim()) { toast(t('token.clip.empty'), 'error'); return; }
+          inp.value = text.trim();
+          toast(t('token.clip.ok'), 'success', 1800);
+          inp.focus();
+        } catch (e) {
+          toast(t('token.clip.fail'), 'error', 4000);
+          inp.focus();
+        }
+      });
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleTokenSave(); } });
+    },
+  });
+}
+
+async function handleTokenSave(btn) {
+  const inp = $('#tokenInput');
+  if (!inp) return;
+  const token = inp.value.trim();
+  if (!token) {
+    if (state.token) { closeModal(false); renderAll(); return; }
+    toast(t('token.need'), 'error'); inp.focus(); return;
+  }
+  const remember = $('#rememberToken') ? $('#rememberToken').checked : true;
+  if (btn) { btn.disabled = true; btn.textContent = t('token.verifying'); }
+  try {
+    await login(token, remember);
+    closeModal(false);
+    renderAll();
+    if (!state.repoInfo) {
+      const saved = localStorage.getItem(LS.repo);
+      if (saved) await connectRepo(saved);
+    }
+  } catch (e) {
+    if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t('token.verify'); }
+    toast(t('token.fail', friendlyError(e)), 'error', 4200);
+  }
+}
+
+/* ================= 仓库连接 ================= */
+async function connectRepo(str, { fromInit = false } = {}) {
+  const p = parseRepo(str);
+  if (!p) { toast(t('repo.format'), 'error'); return false; }
+  if (!state.token) { toast(t('repo.needtoken'), 'error'); openTokenModal(); return false; }
+  if (state.file && isDirty()) {
+    const ok = await confirmDialog({ title: t('repo.dirty.title'), message: t('repo.dirty.msg'), confirmText: t('repo.dirty.confirm'), danger: true });
+    if (!ok) return false;
+  }
+  const btn = $('#repoConnectBtn');
+  if (btn) { btn.disabled = true; btn.textContent = t('repo.connecting'); }
+  try {
+    const info = await gh('/repos/' + encodeURIComponent(p.owner) + '/' + encodeURIComponent(p.name));
+    state.owner = (info.owner && info.owner.login) || p.owner;
+    state.name = info.name || p.name;
+    state.repoInfo = info;
+    state.file = null;
+    state.path = [];
+    state.items = [];
+    state.history = []; state.historyOpen = false;
+    closeHistory();
+    state.empty = info.size === 0;
+
+    let branches = [];
+    if (!state.empty) {
+      try { branches = await gh(repoPath() + '/branches?per_page=100'); } catch (_) { branches = []; }
+    }
+    if (!Array.isArray(branches) || !branches.length) {
+      branches = [{ name: info.default_branch || 'main', commit: { sha: '' } }];
+    }
+    state.branches = branches.map(b => ({ name: b.name, sha: (b.commit && b.commit.sha) || '' }));
+    state.branch = state.branches.some(b => b.name === info.default_branch) ? info.default_branch : state.branches[0].name;
+    localStorage.setItem(LS.repo, state.owner + '/' + state.name);
+    const ri = $('#repoInput'); if (ri) ri.value = state.owner + '/' + state.name;
+    renderAll();
+    await loadDir([], { quiet: true });
+    if (!fromInit) toast(t('repo.connected', state.owner + '/' + state.name), 'success', 2400);
+    return true;
+  } catch (e) {
+    const msg = e.status === 404 ? t('repo.fail.404') : friendlyError(e);
+    toast(t('repo.fail', msg), 'error', 4500);
+    return false;
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = t('common.connect'); }
+  }
+}
+
+async function loadDir(segments, { quiet = false } = {}) {
+  if (!state.repoInfo) return;
+  state.path = segments.slice();
+  const ul = $('#fileList');
+  if (state.empty) { state.items = []; renderTree(); return; }
+  if (ul) ul.classList.add('loading');
+  try {
+    const data = await gh(contentsUrl(segments, state.branch));
+    const list = Array.isArray(data) ? data : [data];
+    state.items = list.map(it => ({ name: it.name, path: it.path, type: it.type, size: it.size, sha: it.sha }));
+  } catch (e) {
+    state.items = [];
+    if (!quiet && e.status !== 404) toast(t('dir.fail', friendlyError(e)), 'error');
+  } finally {
+    if (ul) ul.classList.remove('loading');
+  }
+  renderTree();
+  renderWelcome();
+}
+
+async function switchBranch(name) {
+  if (!name || name === state.branch) return;
+  if (state.file && isDirty()) {
+    const ok = await confirmDialog({ title: t('repo.dirty.title'), message: t('branch.dirty.msg', name), confirmText: t('repo.dirty.confirm'), danger: true });
+    if (!ok) { renderBranchSelect(); return; }
+  }
+  state.branch = name;
+  state.file = null;
+  closeHistory();
+  renderBranchSelect();
+  renderEditor();
+  renderWelcome();
+  await loadDir(state.path, { quiet: true });
+  toast(t('branch.switched', name), 'success', 2000);
+}
+
+async function refreshAll() {
+  if (!state.repoInfo) return;
+  try {
+    const info = await gh(repoPath());
+    state.repoInfo = info;
+    state.empty = info.size === 0;
+    let branches = [];
+    if (!state.empty) { try { branches = await gh(repoPath() + '/branches?per_page=100'); } catch (_) { branches = []; } }
+    if (!Array.isArray(branches) || !branches.length) branches = [{ name: info.default_branch || state.branch || 'main', commit: { sha: '' } }];
+    state.branches = branches.map(b => ({ name: b.name, sha: (b.commit && b.commit.sha) || '' }));
+    if (!state.branches.some(b => b.name === state.branch)) state.branch = state.branches[0].name;
+    await loadDir(state.path, { quiet: true });
+    renderSidebar();
+    renderEditor();
+    toast(t('refresh.done'), 'success', 1800);
+  } catch (e) {
+    toast(t('refresh.fail', friendlyError(e)), 'error');
+  }
+}
+
+/* ================= 文件读取 / 打开 ================= */
+function isDirty() {
+  const f = state.file;
+  if (!f) return false;
+  if (f.isNew) return f.text.length > 0;
+  return f.text !== f.original;
+}
+
+async function openFile(path) {
+  if (state.file && state.file.path === path && !state.file.isNew && state.file.ref === state.branch) return;
+  if (state.file && isDirty()) {
+    const ok = await confirmDialog({
+      title: t('repo.dirty.title'),
+      message: t('file.dirty.msg', esc(state.file.path)),
+      confirmText: t('file.dirty.confirm'), danger: true,
+    });
+    if (!ok) return;
+  }
+  try {
+    const data = await gh(contentsUrl(path, state.branch));
+    if (Array.isArray(data)) { await loadDir(path.split('/').filter(Boolean)); return; }
+    let bytes;
+    if (data.content && data.encoding === 'base64') bytes = b64ToBytes(data.content);
+    else bytes = b64ToBytes((await gh(repoPath() + '/git/blobs/' + data.sha)).content || '');
+    const { binary, text } = decodeMaybeBinary(bytes);
+    state.file = {
+      path: data.path || path,
+      sha: data.sha,
+      size: data.size,
+      text: binary ? '' : text,
+      original: binary ? '' : text,
+      binary,
+      isNew: false,
+      ref: state.branch,
+    };
+    closeHistory();
+    renderEditor();
+    renderWelcome();
+    renderTree();
+  } catch (e) {
+    toast(t('file.fail', friendlyError(e)), 'error', 4200);
+  }
+}
+
+/* ================= 编辑器渲染 ================= */
+function updateGutter(force = false) {
+  const ta = $('#editor');
+  const g = $('#gutterInner');
+  if (!ta || !g) return;
+  const lines = ta.value.split('\n').length;
+  if (force || lines !== lastLineCount) {
+    lastLineCount = lines;
+    let s = '';
+    for (let i = 1; i <= lines; i++) s += i + '\n';
+    g.textContent = s;
+  }
+  g.style.transform = 'translateY(' + (-ta.scrollTop) + 'px)';
+}
+
+function updateStatus() {
+  const f = state.file;
+  if (!f) return;
+  const dirty = isDirty();
+  if (dirty) $('#statusDirty').innerHTML = '<span class="dot-y"></span>' + (f.isNew ? t('status.new.unsaved') : t('status.modified'));
+  else if (f.isNew) $('#statusDirty').innerHTML = '<span class="dot-y"></span>' + t('status.new.empty');
+  else $('#statusDirty').innerHTML = '<span class="dot-g"></span>' + t('status.clean');
+  if (f.binary) {
+    $('#statusInfo').textContent = t('status.binary') + ' · ' + formatSize(f.size);
+  } else {
+    const lines = f.text.split('\n').length;
+    $('#statusInfo').textContent = t('status.lines', lines, f.text.length);
+  }
+  $('#statusLang').textContent = langOf(f.path) + ' · UTF-8' + (f.isNew ? '' : ' · ' + state.branch);
+}
+
+function renderEditor() {
+  const f = state.file;
+  const viewEl = $('#editorView'), emptyEl = $('#mainEmpty');
+  if (!f) { viewEl.hidden = true; emptyEl.hidden = false; return; }
+  viewEl.hidden = false; emptyEl.hidden = true;
+
+  $('#filePath').innerHTML = '<span class="fp-repo">' + esc(state.owner) + '/' + esc(state.name) + '</span>' +
+    f.path.split('/').map((seg, i, arr) =>
+      '<span class="fp-sep">/</span><span class="' + (i === arr.length - 1 ? 'fp-file' : 'fp-dir') + '">' + esc(seg) + '</span>'
+    ).join('');
+  $('#fileSub').textContent = f.isNew
+    ? t('file.sub.new', state.branch)
+    : t('file.sub.info', shortSha(f.sha), formatSize(f.size), state.branch);
+
+  const ta = $('#editor'), bin = $('#binaryNote'), gutter = $('#gutter');
+  if (f.binary) {
+    ta.hidden = true; gutter.style.display = 'none'; bin.hidden = false;
+    const baseName = esc(f.path.split('/').pop());
+    bin.innerHTML = '<div class="bn-ico"><svg class="ico" style="width:26px;height:26px"><use href="#i-file"/></svg></div>' +
+      '<div><strong>' + baseName + '</strong> ' + esc(t('binary.note.title', formatSize(f.size))) + '</div>' +
+      '<div>' + esc(t('binary.note.desc')) + '</div>';
+  } else {
+    ta.hidden = false; gutter.style.display = ''; bin.hidden = true;
+    ta.value = f.text;
+    ta.scrollTop = 0; ta.scrollLeft = 0;
+    lastLineCount = 0;
+    updateGutter(true);
+  }
+  $('#btnDelete').disabled = f.isNew;
+  $('#btnSave').disabled = f.binary;
+  $('#btnDownload').disabled = f.isNew;
+  $('#btnHistory').disabled = f.isNew || f.binary;
+  updateStatus();
+}
+
+function onEditorInput() {
+  const f = state.file;
+  if (!f) return;
+  f.text = $('#editor').value;
+  updateGutter();
+  updateStatus();
+}
+
+/* ================= 保存 / 提交 ================= */
+function openCommitModal() {
+  const f = state.file;
+  if (!f || f.binary || state.saving) return;
+  const text = $('#editor').value;
+  const isNew = f.isNew;
+  const stat = isNew
+    ? { add: text ? text.split('\n').length : 0, del: 0 }
+    : diffStat(f.original, text);
+  if (!isNew && stat.add === 0 && stat.del === 0) {
+    toast(t('commit.nodiff'), 'info', 2000);
+    return;
+  }
+  const base = f.path.split('/').pop();
+  const defaultMsg = isNew ? t('commit.default.new', base) : t('commit.default.edit', base);
+  const canNewBranch = !state.empty && !!state.branch;
+  const body = `
+    <div class="commit-file"><svg class="ico"><use href="#i-${isNew ? 'plus' : 'file'}"/></svg><span>${esc(f.path)}</span><span class="stat-add">+${stat.add}</span><span class="stat-del">−${stat.del}</span></div>
+    <div class="field">
+      <label for="commitMsg">${t('commit.msg.label')}</label>
+      <textarea id="commitMsg" class="input mono" rows="2" placeholder="${esc(t('commit.msg.ph'))}" style="resize:vertical">${esc(defaultMsg)}</textarea>
+    </div>
+    <div class="field">
+      <label>${t('commit.target')}</label>
+      <div class="radio-row">
+        <label class="radio-opt"><input type="radio" name="commitTarget" value="current" checked><span class="ro-body"><span>${t('commit.target.current')} <code>${esc(state.branch)}</code></span></span></label>
+        ${canNewBranch ? `<label class="radio-opt"><input type="radio" name="commitTarget" value="new"><span class="ro-body"><span>${t('commit.target.new')}</span><input type="text" id="newBranchName" class="mono" placeholder="${esc(t('commit.target.newph'))}" autocomplete="off" spellcheck="false" disabled></span></label>` : ''}
+      </div>
+      <div class="hint">${state.empty ? esc(t('commit.hint.empty', state.branch)) : t('commit.hint')}</div>
+    </div>`;
+  showModal({
+    title: isNew ? t('commit.title.new') : t('commit.title.edit'),
+    body,
+    actions: [
+      { label: t('common.cancel'), class: 'ghost', onClick: () => closeModal(false) },
+      { label: t('commit.submit'), class: 'primary', id: 'commitSubmitBtn', onClick: handleCommitSubmit },
+    ],
+    onMount(root) {
+      const nb = $('#newBranchName', root);
+      root.querySelectorAll('input[name="commitTarget"]').forEach(r => r.addEventListener('change', () => {
+        const isNewTarget = root.querySelector('input[name="commitTarget"]:checked').value === 'new';
+        if (nb) { nb.disabled = !isNewTarget; if (isNewTarget) nb.focus(); }
+      }));
+      const ta = $('#commitMsg', root);
+      if (ta) setTimeout(() => { ta.focus(); ta.setSelectionRange(ta.value.length, ta.value.length); }, 30);
+    },
+  });
+}
+
+function handleCommitSubmit(btn) {
+  const msgEl = $('#commitMsg');
+  const msg = msgEl ? msgEl.value.trim() : '';
+  if (!msg) { toast(t('commit.needmsg'), 'error'); if (msgEl) msgEl.focus(); return; }
+  const checked = document.querySelector('input[name="commitTarget"]:checked');
+  const target = checked ? checked.value : 'current';
+  let newBranch = '';
+  if (target === 'new') {
+    const nbEl = $('#newBranchName');
+    newBranch = (nbEl ? nbEl.value : '').trim().replace(/^refs\/heads\//, '');
+    const err = validateBranchName(newBranch);
+    if (err) { toast(err, 'error'); if (nbEl) nbEl.focus(); return; }
+    if (state.branches.some(b => b.name === newBranch)) { toast(t('branch.exists'), 'error'); return; }
+  }
+  if (btn) { btn.disabled = true; btn.textContent = t('commit.submitting'); }
+  doSave({ message: msg, newBranch }).then(ok => {
+    if (!ok && btn && btn.isConnected) { btn.disabled = false; btn.textContent = t('commit.submit'); }
+  });
+}
+
+async function doSave({ message, newBranch }) {
+  const f = state.file;
+  if (!f || state.saving) return false;
+  state.saving = true;
+  const text = $('#editor').value;
+  const wasEmpty = state.empty;
+  let branchCreatedNow = false;
+  try {
+    if (newBranch && !state.branches.some(b => b.name === newBranch)) {
+      const head = state.branches.find(b => b.name === state.branch);
+      if (!head || !head.sha) throw new Error(t('commit.err.nohead'));
+      await gh(repoPath() + '/git/refs', { method: 'POST', body: { ref: 'refs/heads/' + newBranch, sha: head.sha } });
+      state.branches.push({ name: newBranch, sha: head.sha });
+      state.branch = newBranch;
+      branchCreatedNow = true;
+    } else if (newBranch) {
+      state.branch = newBranch;
+    }
+    const targetBranch = state.branch;
+
+    const body = { message, content: encodeUtf8(text), branch: targetBranch };
+    if (!f.isNew && f.sha) body.sha = f.sha;
+    if (wasEmpty) delete body.branch;
+    const res = await gh(contentsUrl(f.path), { method: 'PUT', body });
+
+    state.empty = false;
+    f.sha = (res && res.content && res.content.sha) || f.sha || '';
+    f.size = (res && res.content && res.content.size != null) ? res.content.size : new Blob([text]).size;
+    f.text = text; f.original = text; f.isNew = false; f.ref = targetBranch;
+    const b = state.branches.find(x => x.name === targetBranch);
+    if (b && res && res.commit && res.commit.sha) b.sha = res.commit.sha;
+    const commitSha = (res && res.commit && res.commit.sha) || '';
+    closeModal(false);
+    renderAll();
+    toast(t('commit.done', targetBranch, shortSha(commitSha)), 'success');
+    await loadDir(state.path, { quiet: true });
+    return true;
+  } catch (e) {
+    if (branchCreatedNow) {
+      renderSidebar();
+      renderEditor();
+      toast(t('commit.err.branch.created', newBranch, friendlyError(e)), 'error', 5200);
+    } else {
+      let msg = friendlyError(e);
+      if (e.status === 422 && !f.isNew && /sha/i.test(e.message || '')) msg = t('commit.err.422.edit');
+      if (e.status === 422 && f.isNew && /sha/i.test(e.message || '')) msg = t('commit.err.422.new');
+      if (e.status === 409) msg = t('err.409');
+      toast(t('commit.fail', msg), 'error', 4800);
+    }
+    return false;
+  } finally {
+    state.saving = false;
+  }
+}
+
+/* ================= 删除 ================= */
+function openDeleteModal() {
+  const f = state.file;
+  if (!f || f.isNew || state.saving) return;
+  const base = f.path.split('/').pop();
+  showModal({
+    title: t('delete.title'),
+    body: `
+      <p class="modal-desc">${t('delete.desc', '<code style="font-family:var(--mono);color:var(--green-bright)">' + esc(state.branch) + '</code>')}</p>
+      <div class="commit-file"><svg class="ico"><use href="#i-trash"/></svg><span>${esc(f.path)}</span></div>
+      <div class="field">
+        <label for="deleteMsg">${t('delete.msg.label')}</label>
+        <textarea id="deleteMsg" class="input mono" rows="2" style="resize:vertical">${esc(t('delete.default', base))}</textarea>
+      </div>`,
+    actions: [
+      { label: t('common.cancel'), class: 'ghost', onClick: () => closeModal(false) },
+      { label: t('delete.confirm'), class: 'danger', id: 'deleteConfirmBtn', onClick: handleDeleteConfirm },
+    ],
+  });
+}
+
+function handleDeleteConfirm(btn) {
+  const f = state.file;
+  if (!f) return;
+  const el = $('#deleteMsg');
+  const msg = (el ? el.value.trim() : '') || t('delete.default', f.path);
+  if (btn) { btn.disabled = true; btn.textContent = t('delete.deleting'); }
+  doDelete(msg, f.sha).then(ok => {
+    if (!ok && btn && btn.isConnected) { btn.disabled = false; btn.textContent = t('delete.confirm'); }
+  });
+}
+
+async function doDelete(message, sha) {
+  const f = state.file;
+  if (!f || state.saving) return false;
+  state.saving = true;
+  try {
+    await gh(contentsUrl(f.path), { method: 'DELETE', body: { message, sha, branch: state.branch } });
+    const dir = state.path;
+    state.file = null;
+    closeModal(false);
+    renderAll();
+    await loadDir(dir, { quiet: true });
+    toast(t('delete.done'), 'success');
+    return true;
+  } catch (e) {
+    toast(t('delete.fail', friendlyError(e)), 'error', 4400);
+    return false;
+  } finally {
+    state.saving = false;
+  }
+}
+
+/* ================= 提交历史 ================= */
+async function openHistory() {
+  const f = state.file;
+  if (!f || f.isNew || f.binary) return;
+  state.historyOpen = true;
+  $('#historyPanel').classList.add('open');
+  $('#historyBackdrop').classList.add('show');
+  $('#hpFile').textContent = f.path + ' @ ' + state.branch;
+  $('#historyBody').innerHTML = '<div class="hint">' + esc(t('history.loading')) + '</div>';
+  state.history = [];
+  try {
+    const list = await gh(repoPath() + '/commits?sha=' + encodeURIComponent(state.branch) + '&path=' + encodeURIComponent(f.path) + '&per_page=25');
+    state.history = Array.isArray(list) ? list : [];
+    renderHistory();
+  } catch (e) {
+    $('#historyBody').innerHTML = '<div class="hint err">' + esc(t('history.loadfail', friendlyError(e))) + '</div>';
+  }
+}
+
+function closeHistory() {
+  state.historyOpen = false;
+  const p = $('#historyPanel'), b = $('#historyBackdrop');
+  if (p) p.classList.remove('open');
+  if (b) b.classList.remove('show');
+}
+
+function renderHistory() {
+  const body = $('#historyBody');
+  if (!state.history.length) { body.innerHTML = '<div class="hint">' + esc(t('history.empty')) + '</div>'; return; }
+  body.innerHTML = state.history.map((c, i) => {
+    const msg = String((c.commit && c.commit.message) || '').split('\n')[0];
+    const authorName = (c.commit && c.commit.author && c.commit.author.name) || (c.author && c.author.login) || 'unknown';
+    const avatar = (c.author && c.author.avatar_url) || '';
+    const date = timeAgo((c.commit && c.commit.author && c.commit.author.date) || (c.commit && c.commit.committer && c.commit.committer.date));
+    return '<div class="h-item" data-i="' + i + '">' +
+      (avatar ? '<img src="' + esc(avatar) + '" alt="">' : '') +
+      '<div class="h-main"><div class="h-msg">' + esc(msg) + '</div>' +
+      '<div class="h-meta"><span>' + esc(authorName) + '</span><span>' + esc(date) + '</span><span>' + shortSha(c.sha) + '</span></div></div>' +
+      '<button class="h-load" type="button">' + t('history.load') + '</button></div>';
+  }).join('');
+}
+
+async function loadHistoryVersion(commit) {
+  const f = state.file;
+  if (!f || !commit) return;
+  if (isDirty()) {
+    const ok = await confirmDialog({ title: t('history.overwrite.title'), message: t('history.overwrite.msg'), confirmText: t('history.overwrite.confirm'), danger: true });
+    if (!ok) return;
+  }
+  try {
+    const data = await gh(contentsUrl(f.path, commit.sha));
+    if (Array.isArray(data)) { toast(t('history.notfile'), 'error'); return; }
+    let bytes;
+    if (data.content && data.encoding === 'base64') bytes = b64ToBytes(data.content);
+    else bytes = b64ToBytes((await gh(repoPath() + '/git/blobs/' + data.sha)).content || '');
+    const { binary, text } = decodeMaybeBinary(bytes);
+    if (binary) { toast(t('history.binary'), 'error'); return; }
+    const ta = $('#editor');
+    ta.value = text;
+    f.text = text;
+    ta.scrollTop = 0;
+    updateGutter(true);
+    updateStatus();
+    closeHistory();
+    toast(t('history.loaded', shortSha(commit.sha)), 'success', 3600);
+  } catch (e) {
+    toast(t('history.loadfail2', friendlyError(e)), 'error');
+  }
+}
+
+/* ================= 新建文件 ================= */
+function openNewFileModal() {
+  if (!state.token) { toast(t('repo.needtoken'), 'error'); openTokenModal(); return; }
+  if (!state.repoInfo) { toast(t('new.needrepo'), 'error'); return; }
+  if (state.file && isDirty()) {
+    confirmDialog({
+      title: t('repo.dirty.title'),
+      message: t('new.dirty.msg', esc(state.file.path)),
+      confirmText: t('new.dirty.confirm'), danger: true,
+    }).then(ok => { if (ok) showNewFileModal(); });
+    return;
+  }
+  showNewFileModal();
+}
+
+function showNewFileModal() {
+  const prefix = state.path.length ? state.path.join('/') + '/' : '';
+  showModal({
+    title: t('new.title'),
+    body: `
+      <div class="field">
+        <label for="newFilePath">${t('new.label')}</label>
+        <input type="text" id="newFilePath" class="mono" value="${esc(prefix)}" placeholder="${esc(t('new.ph'))}" autocomplete="off" spellcheck="false">
+        <div class="hint">${t('new.hint', '<code>' + esc(state.branch) + '</code>')}</div>
+      </div>`,
+    actions: [
+      { label: t('common.cancel'), class: 'ghost', onClick: () => closeModal(false) },
+      { label: t('new.btn'), class: 'primary', onClick: handleCreateFile },
+    ],
+    onMount(root) {
+      const inp = $('#newFilePath', root);
+      inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleCreateFile(); } });
+    },
+  });
+}
+
+function handleCreateFile() {
+  const el = $('#newFilePath');
+  let path = (el ? el.value : '').trim().replace(/^\/+|\/+$/g, '').replace(/\/{2,}/g, '/');
+  if (!path) { toast(t('new.needpath'), 'error'); return; }
+  const segs = path.split('/');
+  if (segs.some(s => s === '.' || s === '..')) { toast(t('new.baddot'), 'error'); return; }
+  if (segs.some(s => /[\\:*?"<>|]/.test(s))) { toast(t('new.badchar'), 'error'); return; }
+  const existing = state.items.find(it => it.path === path);
+  if (existing && existing.type === 'dir') { toast(t('new.isdir'), 'error'); return; }
+  if (existing) { closeModal(false); openFile(path); return; }
+  closeModal(false);
+  state.file = { path, sha: null, size: 0, text: '', original: '', binary: false, isNew: true, ref: state.branch };
+  renderEditor();
+  renderWelcome();
+  renderTree();
+  const ta = $('#editor');
+  if (ta) ta.focus();
+  toast(t('new.created'), 'info', 2600);
+}
+
+/* ================= 我的仓库 ================= */
+async function openMyReposModal() {
+  if (!state.token) { toast(t('repo.needtoken'), 'error'); openTokenModal(); return; }
+  if (state.file && isDirty()) {
+    const ok = await confirmDialog({ title: t('repo.dirty.title'), message: t('repos.dirty.msg', esc(state.file.path)), confirmText: t('repos.dirty.confirm'), danger: true });
+    if (!ok) return;
+  }
+  showModal({
+    title: t('repos.title'),
+    wide: true,
+    body: `
+      <div class="repo-modal">
+        <div class="input-row"><input type="text" id="repoFilter" placeholder="${esc(t('repos.filter'))}" autocomplete="off" spellcheck="false"></div>
+        <div class="repo-list" id="repoList"><div class="hint">${esc(t('repos.loading'))}</div></div>
+        <div class="hint" style="padding:0 2px">${esc(t('repos.note'))}</div>
+      </div>`,
+    actions: [{ label: t('common.close'), class: 'ghost', onClick: () => closeModal(false) }],
+    onMount(root) {
+      const f = $('#repoFilter', root);
+      f.addEventListener('input', () => renderRepoList(f.value));
+    },
+  });
+  try {
+    const repos = await gh('/user/repos?per_page=100&sort=pushed&direction=desc&affiliation=owner,collaborator,organization_member');
+    state.myRepos = Array.isArray(repos) ? repos : [];
+    renderRepoList('');
+  } catch (e) {
+    const list = $('#repoList');
+    if (list) list.innerHTML = '<div class="hint err">' + esc(t('repos.loadfail', friendlyError(e))) + '</div>';
+  }
+}
+
+function renderRepoList(filter) {
+  const list = $('#repoList');
+  if (!list) return;
+  if (!state.myRepos) return;
+  const q = String(filter || '').trim().toLowerCase();
+  const repos = state.myRepos.filter(r =>
+    !q || r.full_name.toLowerCase().includes(q) ||
+    (r.description || '').toLowerCase().includes(q) ||
+    (r.language || '').toLowerCase().includes(q)
+  );
+  if (!repos.length) { list.innerHTML = '<div class="hint">' + esc(t('repos.nomatch')) + '</div>'; return; }
+  list.innerHTML = repos.map(r =>
+    '<button class="repo-item" type="button" data-full="' + esc(r.full_name) + '">' +
+      '<span class="ri-top"><svg class="ico"><use href="#i-' + (r.private ? 'lock' : 'globe') + '"/></svg><span class="ri-name">' + esc(r.full_name) + '</span><span class="badge ' + (r.private ? 'b-warn' : 'b-ok') + '">' + (r.private ? 'Private' : 'Public') + '</span></span>' +
+      (r.description ? '<span class="ri-desc">' + esc(r.description) + '</span>' : '') +
+      '<span class="ri-meta"><span>' + (r.language ? esc(r.language) : '—') + '</span><span>★ ' + (r.stargazers_count != null ? r.stargazers_count : 0) + '</span><span>' + esc(t('repos.updated', timeAgo(r.pushed_at || r.updated_at))) + '</span></span>' +
+    '</button>'
+  ).join('');
+  list.querySelectorAll('.repo-item').forEach(btn => btn.addEventListener('click', async () => {
+    const full = btn.dataset.full;
+    closeModal(false);
+    await connectRepo(full);
+  }));
+}
+
+/* ================= 下载 ================= */
+async function downloadCurrent() {
+  const f = state.file;
+  if (!f || f.isNew) return;
+  try {
+    setPending(1);
+    const res = await fetch('https://api.github.com' + contentsUrl(f.path, state.branch), {
+      headers: {
+        'Authorization': 'Bearer ' + state.token,
+        'Accept': 'application/vnd.github.raw+json',
+        'X-GitHub-Api-Version': '2022-11-28',
+      },
+    });
+    setPending(-1);
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const blob = await res.blob();
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = f.path.split('/').pop();
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+    toast(t('dl.started', a.download), 'success', 2200);
+  } catch (e) {
+    setPending(-1);
+    toast(t('dl.fail', e.message || t('err.unknown')), 'error');
+  }
+}
+
+/* ================= 弹窗系统 ================= */
+function showModal({ title, body, actions = [], wide = false, onMount }) {
+  const root = $('#modalRoot');
+  root.innerHTML =
+    '<div class="modal-backdrop" id="modalBackdrop">' +
+      '<div class="modal' + (wide ? ' wide' : '') + '" role="dialog" aria-modal="true">' +
+        '<div class="modal-head"><h3>' + title + '</h3><button class="icon-btn sm" id="modalClose" type="button"><svg class="ico"><use href="#i-x"/></svg></button></div>' +
+        '<div class="modal-body">' + body + '</div>' +
+        (actions.length ? '<div class="modal-foot" id="modalFoot"></div>' : '') +
+      '</div>' +
+    '</div>';
+  modalState = { resolve: null };
+  const foot = $('#modalFoot', root);
+  if (foot) {
+    actions.forEach(a => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'btn ' + (a.class || 'ghost');
+      b.textContent = a.label;
+      if (a.id) b.id = a.id;
+      b.addEventListener('click', () => { if (a.onClick) a.onClick(b); });
+      foot.appendChild(b);
+    });
+  }
+  $('#modalClose', root).addEventListener('click', () => closeModal(false));
+  $('#modalBackdrop', root).addEventListener('mousedown', e => { if (e.target.id === 'modalBackdrop') closeModal(false); });
+  if (onMount) onMount(root);
+  if (!root.querySelector('input:focus,textarea:focus')) {
+    const first = root.querySelector('.modal-body input[type="text"], .modal-body input[type="password"], .modal-body textarea');
+    if (first && !first.disabled) setTimeout(() => { try { first.focus(); } catch (_) {} }, 40);
+  }
+}
+
+function closeModal(result = false) {
+  const ms = modalState;
+  modalState = null;
+  const root = $('#modalRoot');
+  if (root) root.innerHTML = '';
+  if (ms && ms.resolve) { try { ms.resolve(result); } catch (_) {} }
+}
+
+function confirmDialog({ title, message, confirmText, danger = false }) {
+  return new Promise(resolve => {
+    showModal({
+      title,
+      body: '<p class="modal-desc" style="margin-bottom:4px">' + message + '</p>',
+      actions: [
+        { label: t('common.cancel'), class: 'ghost', onClick: () => closeModal(false) },
+        { label: confirmText || t('common.confirm'), class: danger ? 'danger' : 'primary', id: 'confirmBtn', onClick: () => closeModal(true) },
+      ],
+    });
+    if (modalState) modalState.resolve = resolve;
+  });
+}
+
+/* ================= 渲染：顶栏 / 侧栏 / 欢迎页 ================= */
+function renderHeader() {
+  const chip = $('#userChip');
+  const btn = $('#btnToken');
+  if (state.user) {
+    const u = state.user;
+    const rawAvatar = u.avatar_url || '';
+    const avatar = rawAvatar ? rawAvatar + (rawAvatar.includes('?') ? '&' : '?') + 's=80' : '';
+    const avatarHtml = avatar ? '<img src="' + esc(avatar) + '" alt="">' : '';
+    chip.innerHTML = '<div class="user-chip" title="GitHub">' + avatarHtml + '<span class="u-dot"></span><span class="u-name">@' + esc(u.login) + '</span></div>';
+    btn.className = 'btn ghost sm';
+    btn.innerHTML = '<svg class="ico"><use href="#i-key"/></svg><span>' + esc(t('ui.token.settings')) + '</span>';
+  } else {
+    chip.innerHTML = '<span class="chip-dim"><span class="u-dot off"></span><span>' + esc(t('ui.token.disconnected')) + '</span></span>';
+    btn.className = 'btn primary sm';
+    btn.innerHTML = '<svg class="ico"><use href="#i-key"/></svg><span>' + esc(t('ui.token.setup')) + '</span>';
+  }
+}
+
+function renderRate() {
+  const el = $('#rateChip');
+  if (!el) return;
+  if (!state.rate) { el.hidden = true; return; }
+  el.hidden = false;
+  el.innerHTML = '<span class="rate-dot"></span><span>API ' + state.rate.remaining.toLocaleString() + ' / ' + state.rate.limit.toLocaleString() + '</span>';
+  el.title = t('rate.title');
+}
+
+function renderBranchSelect() {
+  const sel = $('#branchSelect');
+  if (!sel) return;
+  sel.innerHTML = state.branches.map(b =>
+    '<option value="' + esc(b.name) + '"' + (b.name === state.branch ? ' selected' : '') + '>' + esc(b.name) + '</option>'
+  ).join('');
+  if (state.branch) sel.value = state.branch;
+  const nf = $('#btnNewFile');
+  if (nf) nf.disabled = !state.repoInfo || !state.token;
+}
+
+function renderSidebar() {
+  const card = $('#repoCard');
+  if (!state.repoInfo) {
+    card.innerHTML = '<div class="sb-hint">' + esc(state.user ? t('sidebar.hint.auth') : t('sidebar.hint.noauth')) + '</div>';
+  } else {
+    const r = state.repoInfo;
+    card.innerHTML = '<div class="repo-card">' +
+      '<div class="rc-top"><svg class="ico"><use href="#i-' + (r.private ? 'lock' : 'globe') + '"/></svg><span class="rc-name">' + esc(state.owner) + '/' + esc(state.name) + '</span><span class="badge ' + (r.private ? 'b-warn' : 'b-ok') + '">' + (r.private ? 'Private' : 'Public') + '</span></div>' +
+      '<p class="rc-desc">' + esc(r.description || t('repo.no.desc')) + '</p>' +
+      '<div class="rc-meta"><span><svg class="ico"><use href="#i-star"/></svg>' + (r.stargazers_count != null ? r.stargazers_count : 0) + '</span>' +
+      '<span><svg class="ico"><use href="#i-branch"/></svg>' + esc(r.default_branch || 'main') + '</span>' +
+      '<span>' + formatSize((r.size || 0) * 1024) + '</span></div>' +
+      '</div>';
+  }
+  $('#branchSection').hidden = !state.repoInfo;
+  $('#treeSection').hidden = !state.repoInfo;
+  renderBranchSelect();
+  renderTree();
+}
+
+function renderTree() {
+  const bc = $('#treeBreadcrumb');
+  const ul = $('#fileList');
+  if (!bc || !ul) return;
+  if (!state.repoInfo) { bc.innerHTML = ''; ul.innerHTML = ''; return; }
+
+  const crumbs = [{ name: t('tree.root'), path: [] }].concat(state.path.map((seg, i) => ({ name: seg, path: state.path.slice(0, i + 1) })));
+  bc.innerHTML = crumbs.map((c, i) =>
+    (i ? '<span class="bc-sep">/</span>' : '') +
+    '<button class="bc-item' + (i === crumbs.length - 1 ? ' cur' : '') + '" type="button" data-i="' + i + '">' + esc(c.name) + '</button>'
+  ).join('');
+
+  if (state.empty) {
+    ul.innerHTML = '<li class="fl-empty"><span>' + esc(t('tree.empty.repo')) + '</span><button class="link-btn" id="flNewFirst" type="button">' + esc(t('tree.empty.repo.cta')) + '</button></li>';
+    const b = $('#flNewFirst');
+    if (b) b.addEventListener('click', openNewFileModal);
+    return;
+  }
+  if (!state.items.length) {
+    ul.innerHTML = '<li class="fl-empty"><span>' + esc(t('tree.empty.dir')) + '</span><button class="link-btn" id="flNewHere" type="button">' + esc(t('tree.empty.dir.cta')) + '</button></li>';
+    const b = $('#flNewHere');
+    if (b) b.addEventListener('click', openNewFileModal);
+    return;
+  }
+  const sorted = state.items.slice().sort((a, b) =>
+    (a.type === 'dir' ? 0 : 1) - (b.type === 'dir' ? 0 : 1) || a.name.localeCompare(b.name, state.lang === 'zh' ? 'zh' : 'en')
+  );
+  ul.innerHTML = sorted.map(it => {
+    const isDir = it.type === 'dir';
+    const active = state.file && state.file.path === it.path && !state.file.isNew;
+    return '<li><button class="fl-item' + (active ? ' active' : '') + '" type="button" data-path="' + esc(it.path) + '" data-type="' + esc(it.type) + '">' +
+      '<svg class="ico' + (isDir ? ' f-dir' : '') + '"><use href="#i-' + (isDir ? 'folder' : 'file') + '"/></svg>' +
+      '<span class="fl-name">' + esc(it.name) + '</span>' +
+      (isDir ? '' : '<span class="fl-size">' + formatSize(it.size || 0) + '</span>') +
+      '</button></li>';
+  }).join('');
+}
+
+function renderWelcome() {
+  const el = $('#mainEmpty');
+  if (!el) return;
+  if (state.file) { el.hidden = true; return; }
+  el.hidden = false;
+  const s1 = !!state.user, s2 = !!state.repoInfo;
+
+  const stepCard = (n, title, done, desc, btnLabel, act, disabled) =>
+    '<div class="step' + (done ? ' done' : '') + '">' +
+      '<div class="step-num">' + (done ? '<svg class="ico" style="width:13px;height:13px"><use href="#i-check"/></svg>' : n) + '</div>' +
+      '<h3>' + title + '</h3><p>' + desc + '</p>' +
+      '<button class="btn ' + (done ? 'ghost' : 'primary') + ' sm" type="button" data-act="' + act + '"' + (disabled ? ' disabled' : '') + '>' + btnLabel + '</button>' +
+    '</div>';
+
+  const loginAt = s1 ? '@' + esc(state.user.login) : '';
+  const repoTxt = s2 ? esc(state.owner + '/' + state.name) : '';
+
+  el.innerHTML =
+  '<div class="welcome">' +
+    '<div class="hero-badge">SINGLE-FILE · CLIENT-SIDE · GITHUB REST API</div>' +
+    '<h1>' + t('hero.h1.pre') + '<span class="grad">' + t('hero.h1.grad') + '</span>' + t('hero.h1.post') + '</h1>' +
+    '<p class="hero-sub">' + esc(t('hero.sub')) + '</p>' +
+    '<div class="steps">' +
+      stepCard(1, t('step1.title'), s1, s1 ? t('step1.done', loginAt) : esc(t('step1.desc')), s1 ? t('step1.btn.done') : t('step1.btn'), 'token', false) +
+      stepCard(2, t('step2.title'), s2, s2 ? t('step2.done', repoTxt) : esc(t('step2.desc')), t('step2.btn'), 'repos', false) +
+      stepCard(3, t('step3.title'), false, esc(t('step3.desc')), t('step3.btn'), 'newfile', !s2) +
+    '</div>' +
+    '<div class="term">' +
+      '<div class="term-bar"><i></i><i></i><i></i><span>' + esc(t('term.title')) + '</span></div>' +
+      '<pre><span class="t-dim">$</span> 1. ' + esc(t('term.1')) + '   <span class="' + (s1 ? 't-ok' : 't-wait') + '">' + (s1 ? esc(t('term.done', loginAt)) : esc(t('term.todo'))) + '</span>\n' +
+      '<span class="t-dim">$</span> 2. ' + esc(t('term.2')) + '   <span class="' + (s2 ? 't-ok' : 't-wait') + '">' + (s2 ? esc(t('term.connected', repoTxt)) : esc(t('term.todo'))) + '</span>\n' +
+      '<span class="t-dim">$</span> 3. ' + esc(t('term.3')) + '\n' +
+      '<span class="t-dim">#</span> ' + esc(t('term.comment')) + '</pre>' +
+    '</div>' +
+  '</div>';
+
+  el.querySelectorAll('[data-act]').forEach(b => b.addEventListener('click', () => {
+    const act = b.dataset.act;
+    if (act === 'token') openTokenModal();
+    else if (act === 'repos') openMyReposModal();
+    else if (act === 'newfile') { if (state.repoInfo) openNewFileModal(); else toast(t('new.needrepo'), 'error'); }
+  }));
+}
+
+function renderAll() {
+  renderHeader();
+  renderRate();
+  renderSidebar();
+  renderEditor();
+  renderWelcome();
+}
+
+/* ================= 事件绑定 ================= */
+function bindEvents() {
+  $('#btnToken').addEventListener('click', openTokenModal);
+  $('#btnLang').addEventListener('click', toggleLang);
+  $('#btnSidebar').addEventListener('click', () => document.body.classList.toggle('sb-open'));
+  $('#sbBackdrop').addEventListener('click', () => document.body.classList.remove('sb-open'));
+
+  $('#repoForm').addEventListener('submit', e => {
+    e.preventDefault();
+    connectRepo($('#repoInput').value);
+  });
+  $('#btnMyRepos').addEventListener('click', openMyReposModal);
+  $('#branchSelect').addEventListener('change', e => switchBranch(e.target.value));
+  $('#btnRefresh').addEventListener('click', refreshAll);
+  $('#btnNewFile').addEventListener('click', openNewFileModal);
+
+  $('#treeBreadcrumb').addEventListener('click', e => {
+    const btn = e.target.closest('.bc-item');
+    if (!btn) return;
+    const idx = +btn.dataset.i;
+    if (idx === 0) loadDir([]); else loadDir(state.path.slice(0, idx));
+  });
+
+  $('#fileList').addEventListener('click', e => {
+    const btn = e.target.closest('.fl-item');
+    if (!btn) return;
+    const path = btn.dataset.path, type = btn.dataset.type;
+    if (type === 'dir') {
+      loadDir(path.split('/').filter(Boolean));
+    } else {
+      openFile(path);
+      if (window.innerWidth <= 900) document.body.classList.remove('sb-open');
+    }
+  });
+
+  $('#btnSave').addEventListener('click', openCommitModal);
+  $('#btnDelete').addEventListener('click', openDeleteModal);
+  $('#btnHistory').addEventListener('click', openHistory);
+  $('#btnDownload').addEventListener('click', downloadCurrent);
+  $('#btnCloseHistory').addEventListener('click', closeHistory);
+  $('#historyBackdrop').addEventListener('click', closeHistory);
+  $('#historyBody').addEventListener('click', e => {
+    const el = e.target.closest('.h-item');
+    if (!el) return;
+    const c = state.history[+el.dataset.i];
+    if (c) loadHistoryVersion(c);
+  });
+
+  const ta = $('#editor');
+  ta.addEventListener('input', onEditorInput);
+  ta.addEventListener('scroll', () => {
+    const g = $('#gutterInner');
+    if (g) g.style.transform = 'translateY(' + (-ta.scrollTop) + 'px)';
+  });
+  ta.addEventListener('keydown', e => {
+    if (e.key === 'Tab' && !e.shiftKey) {
+      e.preventDefault();
+      const s = ta.selectionStart, en = ta.selectionEnd;
+      ta.setRangeText('  ', s, en, 'end');
+      onEditorInput();
+    }
+  });
+
+  window.addEventListener('keydown', e => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') {
+      e.preventDefault();
+      if (modalState) return;
+      if (state.file && !state.file.binary) openCommitModal();
+    }
+    if (e.key === 'Escape') {
+      if ($('#modalRoot').innerHTML.trim()) closeModal(false);
+      else if (state.historyOpen) closeHistory();
+      else document.body.classList.remove('sb-open');
+    }
+  });
+
+  window.addEventListener('beforeunload', e => {
+    if (isDirty()) { e.preventDefault(); e.returnValue = ''; }
+  });
+}
+
+/* ================= 启动 ================= */
+function initLang() {
+  let saved = null;
+  try { saved = localStorage.getItem(LS.lang); } catch (e) { /* ignore */ }
+  if (saved === 'zh' || saved === 'en') { state.lang = saved; return; }
+  const nav = (navigator.language || 'zh').toLowerCase();
+  state.lang = nav.startsWith('zh') ? 'zh' : 'en';
+}
+
+async function init() {
+  initLang();
+  applyStaticI18n();
+  bindEvents();
+  renderAll();
+
+  const savedToken = localStorage.getItem(LS.token);
+  const savedRepo = localStorage.getItem(LS.repo);
+  if (savedToken) {
+    try {
+      await login(savedToken, true, { silent: true });
+      renderAll();
+      if (savedRepo) await connectRepo(savedRepo, { fromInit: true });
+      else toast(t('token.auto', '@' + state.user.login), 'success', 2400);
+    } catch (e) {
+      state.token = ''; state.user = null;
+      localStorage.removeItem(LS.token);
+      renderAll();
+      toast(t('token.invalid.saved'), 'error', 3600);
+    }
+  }
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
