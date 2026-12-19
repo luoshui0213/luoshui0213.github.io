@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="zh-CN" data-theme="dark">
 <head>
-<meta content="text/html; charset=utf-8" http-equiv="Content-Type"/><meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, minimal-ui"><link rel="stylesheet" href="/data/user/0/mark.via/files/homepage.css">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="dark light">
@@ -1999,8 +1998,6 @@ html[data-theme="light"] .cl-v{color:#fff;}
         </div>
       </div>
 
-      <div class='frosted-glass' id='gesture-indicator'></div><div id="content"><div class="search_part"><a class="logo" href="via://bookmarks" title="书签"><img class="smaller" src="data:image/svg+xml;base64,PHN2ZyBmaWxsPSJub25lIiBoZWlnaHQ9IjkwIiB2aWV3Qm94PSIwIDAgMTI0IDkwIiB3aWR0aD0iMTI0IiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciPjxwYXRoIGQ9Im0yMS43Mzg0IDI2LjY3MzljLjE5MzktMS42MTY1IDEuMzQ4My0yLjk1NDEgMi45MTktMy4zODI1bDExLjM3NTYtMy4xMDI0YzEuMjcyMy0uMzQ3IDIuNTI2Mi42MTA4IDIuNTI2MiAxLjkyOTV2MTcuODgxNWwtMjEuMDU5MiAyMnoiIGZpbGw9IiMwMGE1ZjYiLz48cGF0aCBkPSJtNjcgNy41IDMuNSAyMy0zMS43MTE0IDM3Ljg2NDRjLTEuMDc0OSAxLjI4MzQtMi44MzU0IDEuNzYxOC00LjQxMiAxLjE5ODdsLTE1LjUzNDktNS41NDgyYy0xLjM0ODQtLjQ4MTYtMS43Njg4LTIuMTgyNS0uOC0zLjIzNjd6IiBmaWxsPSIjZmYzZTAwIi8+PHBhdGggZD0ibTY2LjcyMTQgOC4yOTQzYy0uMTExNC0uNjUxMDkuNDI3OS0xLjIyOTM3IDEuMDg1Mi0xLjE2MzY0bDE3LjM5MjEgMS43MzkyMWMuNzkwNS4wNzkwNSAxLjQ1OTMuNjE4NTMgMS43MDM5IDEuMzc0NDNsMjAuOTEwNCA2NC42MzM1Yy4zNjcgMS4xMzI4LS4zMzEgMi4zMzI5LTEuNDk3IDIuNTc0MWwtMjIuNzYxIDQuNzA5MWMtMi4yMTY1LjQ1ODYtNC4zNzE2LTEuMDExNi00Ljc1MzItMy4yNDI2eiIgZmlsbD0iI2ZmYjcwMCIvPjwvc3ZnPg==" /></a><div class="search_bar_wrapper"><form onsubmit="return search()" class="search_bar" title="搜索"><button onclick="search()" id="search_submit" value="" aria-label="搜索"><div class="search icon"></div></button><span><input class="search" onfocus="showButton()" onblur="hideButton()" type="text" value="" autocomplete="off" id="search_input" title="搜索"></span></form><button type="button" id="search_bar_trigger" aria-label="搜索"></button></div></div>
-
       <div class="clock" role="group" aria-label="授时显示">
         <div class="clock-row">
           <span class="clock-label">UTC(协调世界时)</span>
@@ -2675,15 +2672,6 @@ int main()
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
-
-<script type="text/javascript">function showButton(){document.getElementById("search_submit").style.display="block"}
-function hideButton(){""==document.getElementById("search_input").value&&(document.getElementById("search_submit").style.display="none")}
-function search(){var a=document.getElementById("search_input");if(""!=a.value){try{location.href='via://search?q='+encodeURIComponent(a.value);}catch(b){}a.value="";document.getElementById("search_submit").style.display="none";document.activeElement.blur()}return!1}
-function callNativeSearch(){location.href='via://search'}
-function initSearchBarTrigger(){var a=document.getElementById("search_bar_trigger"),f=document.querySelector(".search_bar");if(!a||!f||"none"==window.getComputedStyle(a).display)return;f.inert=!0;f.setAttribute("aria-hidden","true");for(var e=f.querySelectorAll("input,button"),i=0;i<e.length;i++)e[i].disabled=!0;a.addEventListener("click",callNativeSearch,!1)}
-​function initGesture(){var e,t,n=document.getElementById("content");function a(a){var c="touchend"===a.type&&t>88.2;if(null!=t){n.style.transition="";n.style.transform="";n.style.opacity=""}e=null;t=null;c&&callNativeSearch()}document.body.addEventListener("touchstart",function(t){a(t);var n=document.scrollingElement||document.documentElement;1===t.touches.length&&n.scrollTop<=0&&document.activeElement!==document.getElementById("search_input")&&(e=t.touches[0])});document.body.addEventListener("touchmove",function(a){if(e){var c=a.touches[0],l=c.screenY-e.screenY;if(null==t){var o=c.screenX-e.screenX;if(!o&&!l)return;Math.abs(o)>=Math.abs(l)&&a.cancelable&&a.preventDefault();if(l<=Math.abs(o)||!a.cancelable){e=null;return}n.style.transition="none"}a.cancelable&&a.preventDefault();t=Math.max(0,Math.min(98,l));n.style.transform="translateY("+t+"px)";n.style.opacity=Math.max(.1,1-t/98)}},{passive:!1});document.body.addEventListener("touchend",a);document.body.addEventListener("touchcancel",a)}initSearchBarTrigger();initGesture();</script><script type="text/javascript">var OpenSuggestion=function(){function m(b){function a(c){c=c.target.value;try{window.via.postMessage(__VIA_SECRET__,JSON.stringify({action:106,text:c}))}catch(g){}}b.addEventListener("input",a);b.addEventListener("focus",a);document.addEventListener("click",function(c){b.contains(c.target)||k()},!1)}function n(b){e.innerHTML="";if(b&&0!==b.length){d.style.display="block";f.classList.add(h);for(var a=0;a<b.length;a++){var c=document.createElement("tr"),g=document.createElement("td");g.appendChild(document.createTextNode(b[a].toString()));
-c.onclick=function(){l(this.getElementsByTagName("td")[0].textContent)};c.className="sug-item";c.appendChild(g);e.appendChild(c)}}else k()}function k(){"none"!==d.style.display&&(d.style.display="none",f.classList.remove(h))}var f,d,e,l,h;return{bind:function(b,a,c){if(b=document.getElementById(b)){l=c;h=a.formActiveClassName||"sug-form-active";for(a=b;a&&"FORM"!==a.tagName;)a=a.parentElement;a&&(f=a,d||(d=document.createElement("div"),d.className="opSug_wpr",d.style.display="none",a=document.createElement("table"),
-e=document.createElement("tbody"),e.id="sug_tbody",a.appendChild(e),d.appendChild(a),f.parentNode.insertBefore(d,f.nextSibling)),m(b))}},pushSuggestions:function(b){n(b)}}}();</script><script type="text/javascript">function show(str){var searchbox = document.getElementById("search_input"); searchbox.value = str; searchbox.blur(); search();}var params = {"formActiveClassName":'search_bar_active' }; OpenSuggestion.bind("search_input",params,show); </script>
 
 <script>
 (function () {
