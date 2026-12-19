@@ -2175,12 +2175,12 @@ html[data-theme="light"] .cl-v{color:#fff;}
   <section class="tabpanel" id="panel-music" role="tabpanel" aria-labelledby="tab-music">
     <div class="card" style="margin-bottom:18px;">
       <h3>音乐推荐</h3>
-      <p>点击跳转哔哩哔哩网页版观看原片；也可用右下角的播放器。</p>
+      <p>点击优先在哔哩哔哩客户端中打开对应视频；未安装客户端或唤起失败时会提示并自动改为网页版。也可用右下角的播放器。</p>
     </div>
 
     <div class="music-grid">
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/TWoNRCe" target="_blank" rel="noopener" aria-label="前往 B 站观看：洛天依 天行健">
+        <a class="video-cover" href="https://b23.tv/TWoNRCe" data-bili-app="bilibili://video/17632970" target="_blank" rel="noopener" aria-label="前往 B 站观看：洛天依 天行健">
           <img src="cover/txjcover.jpg" alt="洛天依《天行健》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2192,7 +2192,7 @@ html[data-theme="light"] .cl-v{color:#fff;}
       </article>
 
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/Maei5q9" target="_blank" rel="noopener" aria-label="前往 B 站观看：千本樱">
+        <a class="video-cover" href="https://b23.tv/Maei5q9" data-bili-app="bilibili://video/584835937" target="_blank" rel="noopener" aria-label="前往 B 站观看：千本樱">
           <img src="cover/qbycover.jpg" alt="《千本樱（纯音乐版）》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2204,7 +2204,7 @@ html[data-theme="light"] .cl-v{color:#fff;}
       </article>
 
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/mxh97Gr" target="_blank" rel="noopener" aria-label="前往 B 站观看：甩葱歌">
+        <a class="video-cover" href="https://b23.tv/mxh97Gr" data-bili-app="bilibili://video/46693370" target="_blank" rel="noopener" aria-label="前往 B 站观看：甩葱歌">
           <img src="cover/scgcover.jpg" alt="初音未来《甩葱歌》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2215,7 +2215,7 @@ html[data-theme="light"] .cl-v{color:#fff;}
       </article>
 
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/opJM2R7" target="_blank" rel="noopener" aria-label="前往 B 站观看：你好，世界！">
+        <a class="video-cover" href="https://b23.tv/opJM2R7" data-bili-app="bilibili://video/28384607" target="_blank" rel="noopener" aria-label="前往 B 站观看：你好，世界！">
           <img src="cover/nhcover.jpg" alt="徵羽摩柯《你好，世界！》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2248,7 +2248,7 @@ int main()
       </article>
 
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/r8tv9LS" target="_blank" rel="noopener" aria-label="前往 B 站观看：大哉乾元">
+        <a class="video-cover" href="https://b23.tv/r8tv9LS" data-bili-app="bilibili://video/1850465635" target="_blank" rel="noopener" aria-label="前往 B 站观看：大哉乾元">
           <img src="cover/dzcover.jpg" alt="《大哉乾元》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2260,7 +2260,7 @@ int main()
       </article>
 
       <article class="card video-card">
-        <a class="video-cover" href="https://b23.tv/MgU5MaE" target="_blank" rel="noopener" aria-label="前往 B 站观看：神的随波逐流">
+        <a class="video-cover" href="https://b23.tv/MgU5MaE" data-bili-app="bilibili://video/81691967" target="_blank" rel="noopener" aria-label="前往 B 站观看：神的随波逐流">
           <img src="cover/sscover.jpg" alt="《神的随波逐流》封面" loading="lazy" decoding="async">
           <span class="play-badge" aria-hidden="true">▶</span>
         </a>
@@ -2277,7 +2277,7 @@ int main()
       <h3>综艺推荐</h3>
       <p>
         《2020 最美的夜》走进三体文明 — 洛天依《夜航星》机甲造型。
-        <a class="link" href="https://b23.tv/ep376266" target="_blank" rel="noopener">前往观看 ↗</a>
+        <a class="link" href="https://b23.tv/ep376266" data-bili-app="bilibili://pgc/season/ep/376266" target="_blank" rel="noopener">前往观看 ↗</a>
       </p>
     </article>
   </section>
@@ -2766,6 +2766,62 @@ int main()
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), ms);
   }
+
+  /* ============ B 站视频：优先唤起哔哩哔哩客户端，失败则提示并自动跳转网页版 ============ */
+  (function initBiliDeepLink() {
+    const FAIL_MSG = '跳转到哔哩哔哩客户端失败，已自动跳转到网页版';
+    const OPEN_TIMEOUT = 2200;   // 等待客户端被唤起的时长（B 站官方同类逻辑为 2000ms）
+    const TOAST_MS = 1800;       // 提示停留多久后再跳网页版
+    const isMobileUA = /Android|iPhone|iPad|iPod|Mobile|HarmonyOS/i.test(navigator.userAgent || '');
+    let pending = null;
+
+    function clearPending() {
+      if (!pending) return;
+      clearTimeout(pending.timer);
+      clearTimeout(pending.jumpTimer);
+      document.removeEventListener('visibilitychange', pending.onHide);
+      window.removeEventListener('pagehide', pending.onHide);
+      pending = null;
+    }
+
+    function openInApp(link) {
+      const appUrl = link.getAttribute('data-bili-app');
+      const webUrl = link.href;
+      if (!appUrl || !webUrl) return false;
+      clearPending();
+
+      const st = { timer: 0, jumpTimer: 0, onHide: null };
+      st.onHide = () => { if (document.hidden) clearPending(); }; // 页面切到后台 = 客户端已拉起，取消回退
+      document.addEventListener('visibilitychange', st.onHide);
+      window.addEventListener('pagehide', st.onHide);
+
+      st.timer = setTimeout(() => {
+        if (document.hidden) { clearPending(); return; }
+        clearPending();
+        // 唤起失败：提示并自动跳转网页版
+        toast(FAIL_MSG, TOAST_MS + 500);
+        st.jumpTimer = setTimeout(() => {
+          pending = null;
+          window.location.href = webUrl;
+        }, TOAST_MS);
+        pending = st;
+      }, OPEN_TIMEOUT);
+
+      pending = st;
+      // 必须在点击事件内触发，浏览器才允许唤起外部应用
+      window.location.href = appUrl;
+      return true;
+    }
+
+    document.addEventListener('click', (e) => {
+      const link = e.target && e.target.closest ? e.target.closest('a[data-bili-app]') : null;
+      if (!link) return;
+      // 非移动端、或按了修饰键/中键：走原来的新窗口打开网页版
+      if (!isMobileUA || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button === 1) return;
+      e.preventDefault();
+      openInApp(link);
+    });
+  })();
 
   // 浮层滚动锁定：引用计数，避免弹窗/灯箱叠加时提前解锁页面滚动
   let scrollLock = 0;
