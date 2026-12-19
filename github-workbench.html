@@ -218,6 +218,22 @@ select{appearance:none;-webkit-appearance:none;padding-right:28px;font-family:va
 .help-links{display:flex;gap:16px;flex-wrap:wrap}
 .help-links a{color:var(--blue);text-decoration:none}
 .help-links a:hover{text-decoration:underline}
+/* ===== 安全：权限最小化醒目提示 ===== */
+.sec-callout{display:flex;gap:10px;align-items:flex-start;border-radius:12px;padding:11px 13px;margin:0 0 12px;line-height:1.7;border:1px solid rgba(210,153,34,.55);background:linear-gradient(135deg,rgba(210,153,34,.18),rgba(210,153,34,.06))}
+.sec-callout .sc-ico{font-size:18px;line-height:1.25;flex:none}
+.sec-callout .sc-title{font-weight:700;font-size:13px;color:#f0c060;margin-bottom:2px;letter-spacing:.01em}
+.sec-callout .sc-desc{font-size:12px;color:var(--text);line-height:1.75}
+.sec-callout code{font-family:var(--mono);font-size:11.5px;color:#ffd98a;background:rgba(210,153,34,.16);padding:1px 5px;border-radius:4px}
+.sec-callout.ok{border-color:rgba(63,185,80,.5);background:linear-gradient(135deg,rgba(63,185,80,.16),rgba(63,185,80,.05))}
+.sec-callout.ok .sc-title{color:var(--green-bright)}
+.sec-callout.ok code{color:var(--green-bright);background:rgba(63,185,80,.14)}
+.sec-callout.danger{border-color:rgba(248,81,73,.65);background:linear-gradient(135deg,rgba(248,81,73,.22),rgba(248,81,73,.06));box-shadow:0 0 0 1px rgba(248,81,73,.25),0 6px 22px -10px rgba(248,81,73,.55)}
+.sec-callout.danger .sc-title{color:#ff948c}
+.sec-callout.danger code{color:#ffb3ad;background:rgba(248,81,73,.18)}
+.sec-callout.info{border-color:rgba(88,166,255,.45);background:linear-gradient(135deg,rgba(88,166,255,.14),rgba(88,166,255,.04))}
+.sec-callout.info .sc-title{color:var(--blue)}
+.audit-line{margin:2px 0 12px;font-size:11.5px;color:var(--muted);line-height:1.7}
+.audit-line strong{color:var(--text-dim)}
 .commit-file{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;background:rgba(7,11,17,.7);border:1px solid var(--line);border-radius:8px;padding:8px 11px;margin-bottom:13px;word-break:break-all;line-height:1.5}
 .commit-file .ico{color:var(--blue);flex:none}
 .stat-add{color:#56d364;font-family:var(--mono);font-size:11.5px;margin-left:auto;flex:none}
@@ -455,7 +471,8 @@ const tokenStore = {
   get() {
     try {
       const v = sessionStorage.getItem(SS.token);
-      if (v) return { token: v, remembered: localStorage.getItem(PERM.remember) === '1' && localStorage.getItem(PERM.token) === v };
+      // 只有用户明确取消过记忆（PERM.remember === '0'）才算「未记住」；旧版/首次默认都按「记住密令」开启处理
+      if (v) return { token: v, remembered: localStorage.getItem(PERM.remember) !== '0' };
     } catch (e) { /* ignore */ }
     try {
       if (localStorage.getItem(PERM.remember) === '1') {
@@ -472,7 +489,7 @@ const tokenStore = {
     try { sessionStorage.setItem(SS.token, token); } catch (e) { /* ignore */ }
     try {
       if (remember) { localStorage.setItem(PERM.token, token); localStorage.setItem(PERM.remember, '1'); }
-      else { localStorage.removeItem(PERM.token); localStorage.removeItem(PERM.remember); }
+      else { localStorage.removeItem(PERM.token); localStorage.setItem(PERM.remember, '0'); }
     } catch (e) { /* ignore */ }
   },
   clear() {
@@ -509,6 +526,8 @@ const state = {
   myRepos: null,
   rate: null,
   saving: false,
+  audit: null,       // Token 权限检测结果 { level, kind, ... }
+  lastScopes: null,  // 最近一次 API 响应的 x-oauth-scopes 头（Classic Token 才有）
 };
 
 /* ================= 多语言词典 ================= */
@@ -590,7 +609,7 @@ const I18N = {
 
     'token.title.set': '设置 GitHub Token',
     'token.title.edit': 'Token 设置',
-    'token.desc': '本页面直接调用 GitHub 官方 REST API。Token 默认只保存在当前标签页的会话存储里（关闭标签页即自动清除），只会发送给 <code>api.github.com</code>，不经过任何第三方服务器。',
+    'token.desc': '本页面直接调用 GitHub 官方 REST API。Token 只保存在当前浏览器（默认「记住密令」，下次打开自动连接；不想记时随时可在下方取消），只会发送给 <code>api.github.com</code>，不经过任何第三方服务器。',
     'token.desc.current': '当前已连接 <code>@{0}</code>，留空则保留现有 Token。',
     'token.label': 'Personal Access Token',
     'token.clip': '剪贴板',
@@ -598,11 +617,11 @@ const I18N = {
     'token.hide': '隐藏',
     'token.show': '显示',
     'token.hint': '默认以普通文本输入，保证长按可粘贴；粘贴完成后可点「隐藏」遮罩。若安全键盘仍禁用长按粘贴，点「剪贴板」按钮直接读取，或在系统输入法中切换为普通键盘。',
-    'token.remember': '在本浏览器长期记住 Token（写入 localStorage，下次打开自动连接；公用电脑请勿勾选）',
+    'token.remember': '记住密令（Token）：保存在本浏览器，下次打开自动连接。以后不想记了 → 取消勾选后点「验证并连接」，或点下方「取消记忆并立即清除」。',
     'token.help.title': 'Token 需要什么权限？',
     'token.help.fg': '<strong>Fine-grained token（推荐）</strong>：Repository access 只选目标仓库；Permissions → Contents 设为 <strong>Read and write</strong>（Metadata 保持默认只读即可）；Expiration 建议设短（如 7 天或 30 天），到期自动失效。',
     'token.help.classic': '<strong>Classic token（不推荐）</strong>：权限过大。若必须使用，只操作公开仓库时只勾 <code>public_repo</code>、不要勾整个 <code>repo</code>，并设较短的 Expiration。',
-    'token.help.sec': '<strong>安全加固</strong>：本页已启用严格 CSP（只允许连接 api.github.com，不加载任何外部脚本）；Token 默认只存当前标签页，15 分钟无操作自动清除。',
+    'token.help.sec': '<strong>安全加固</strong>：严格 CSP（只允许连接 api.github.com）；15 分钟无操作自动锁定；每次登录都会自动检测 Token 权限，不是最小权限会弹出警告。',
     'token.link.fg': '创建 Fine-grained Token ↗',
     'token.link.classic': '创建 Classic Token ↗',
     'token.clear': '清除已保存 Token',
@@ -620,6 +639,29 @@ const I18N = {
     'token.auto': '已自动连接 GitHub：{0}',
     'token.legacy.purged': '安全升级：已清除旧版长期保存在本机的 Token，请重新输入（新版本默认只保存在当前标签页）',
     'lock.idle': '已自动锁定：15 分钟未操作，Token 已从本机清除；重新输入 Token 后可继续编辑',
+    'lock.idle.kept': '已自动锁定：15 分钟未操作，登录状态已从页面清除；刷新页面会用已记住的密令自动重连（不想记忆请到「Token 设置」取消）',
+    'token.remember.on': '已开启记忆密令：下次打开自动连接',
+    'token.remember.off': '已取消记忆密令：本机长期保存的 Token 已清除（仅本次会话有效）',
+    'token.remember.state.on': '当前：<strong>已记忆在本浏览器</strong>（下次打开自动连接）· ',
+    'token.remember.state.off': '当前：<strong>未记忆</strong>（仅当前标签页有效，关闭即清除）',
+    'token.remember.forget': '取消记忆并立即清除',
+
+    'audit.priv.title': '权限最小化原则 · 最重要',
+    'audit.priv.desc': '只给这个页面真正需要的权限：<strong>仅目标仓库</strong>（Only select repositories）· <strong>Contents：Read and write</strong> · <strong>Metadata：Read-only</strong> · <strong>Expiration：7 天或 30 天</strong>。<code>repo</code>、<code>workflow</code>、<code>admin:*</code>、<code>delete_repo</code>、<code>gist</code> 等其他 scope 一律不要勾。',
+    'audit.title.danger': '检测到 Token 权限过大，不符合最小权限原则',
+    'audit.title.warn': '检测到 Token 不是最小权限，建议立即收紧',
+    'audit.title.ok': '权限检查通过：符合最小权限',
+    'audit.title.unknown': '无法自动检测 Fine-grained Token 的仓库范围',
+    'audit.classic.danger': '这是 <strong>Classic Token</strong>，包含高权限 scope：<code>{0}</code> —— 可以读写你账号下<strong>所有仓库（含私有仓库）</strong>，远超本站点所需。请改用 Fine-grained Token。',
+    'audit.classic.warn': '这是 <strong>Classic Token</strong>（scope：<code>{0}</code>）—— 可以读写你名下<strong>所有公开仓库</strong>，仍不是最小权限，建议改用 Fine-grained Token 并只勾目标仓库。',
+    'audit.fg.multi': '这个 Fine-grained Token 可以访问 <strong>{0} 个仓库</strong>：{1}。请到 GitHub 编辑该 Token，把 Repository access 改为「Only select repositories」并只勾选目标仓库。',
+    'audit.fg.single': 'Fine-grained Token：只能访问 1 个仓库（{0}），符合最小权限。',
+    'audit.fg.single0': 'Fine-grained Token：未发现可访问的仓库，请确认已在 GitHub 上勾选了目标仓库。',
+    'audit.fg.unknown': '无法读取该 Token 的可访问仓库列表，请自行到 GitHub 确认只勾选了目标仓库、Contents 为最小所需权限。',
+    'audit.modal.title': 'Token 权限警告',
+    'audit.howto': '收紧方法：GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → 编辑该 Token：Repository access 选「Only select repositories」只勾目标仓库；Contents 按需设为 Read and write；Expiration 设 7 天或 30 天。',
+    'audit.link.edit': '去 GitHub 管理 Token ↗',
+    'audit.btn.ok': '知道了',
 
     'err.unknown': '未知错误',
     'err.network': '网络请求失败，请检查网络连接',
@@ -822,7 +864,7 @@ const I18N = {
 
     'token.title.set': 'Set GitHub Token',
     'token.title.edit': 'Token Settings',
-    'token.desc': 'This page calls the official GitHub REST API directly. By default your token is kept only in this tab\'s session storage (cleared when the tab closes) and is sent only to <code>api.github.com</code> — never to any third-party server.',
+    'token.desc': 'This page calls the official GitHub REST API directly. Your token stays in this browser only (remembered by default so you auto-connect next time — turn it off any time below) and is sent only to <code>api.github.com</code> — never to any third-party server.',
     'token.desc.current': 'Currently connected as <code>@{0}</code>; leave blank to keep the existing token.',
     'token.label': 'Personal Access Token',
     'token.clip': 'Clipboard',
@@ -830,11 +872,11 @@ const I18N = {
     'token.hide': 'Hide',
     'token.show': 'Show',
     'token.hint': 'Plain text input is used by default so long-press paste keeps working; tap "Hide" to mask it after pasting. If a secure keyboard still blocks paste, tap "Clipboard" to read it directly, or switch to a regular keyboard.',
-    'token.remember': 'Remember token in this browser (stored in localStorage; auto-connect next time — not on shared computers)',
+    'token.remember': 'Remember the token in this browser — auto-connect next time. To stop remembering later: uncheck this and click "Verify & Connect", or hit "Stop remembering & clear now" below.',
     'token.help.title': 'What permissions does the token need?',
     'token.help.fg': '<strong>Fine-grained token (recommended)</strong>: under Repository access pick only the target repo; set Permissions → Contents to <strong>Read and write</strong> (Metadata stays read-only by default); set a short Expiration (e.g. 7 or 30 days) so it expires automatically.',
     'token.help.classic': '<strong>Classic token (not recommended)</strong>: it grants broad access. If you must use it, check only <code>public_repo</code> for public repositories (not the whole <code>repo</code> scope) and set a short Expiration.',
-    'token.help.sec': '<strong>Hardening</strong>: strict CSP is enabled (connections limited to api.github.com, no external scripts); by default the token lives only in this tab and is cleared after 15 minutes of inactivity.',
+    'token.help.sec': '<strong>Hardening</strong>: strict CSP (connections limited to api.github.com); auto-lock after 15 minutes idle; every login audits the token permissions and pops a warning when it is not least-privilege.',
     'token.link.fg': 'Create fine-grained token ↗',
     'token.link.classic': 'Create classic token ↗',
     'token.clear': 'Clear saved token',
@@ -852,6 +894,29 @@ const I18N = {
     'token.auto': 'Auto-connected to GitHub: {0}',
     'token.legacy.purged': 'Security upgrade: the old token that was kept permanently on this device has been cleared — please enter it again (it is now kept only in this tab by default)',
     'lock.idle': 'Auto-locked: no activity for 15 minutes, so the token was cleared from this device. Enter your token again to keep editing.',
+    'lock.idle.kept': 'Auto-locked: no activity for 15 minutes, so the login state was cleared from the page. Reloading reconnects automatically with the remembered token (turn remembering off in Token Settings if you don\'t want that).',
+    'token.remember.on': 'Token will be remembered: auto-connect next time',
+    'token.remember.off': 'Remembering turned off: the saved token was cleared from this device (session only)',
+    'token.remember.state.on': 'Now: <strong>remembered in this browser</strong> (auto-connect next time) · ',
+    'token.remember.state.off': 'Now: <strong>not remembered</strong> (this tab only, cleared on close)',
+    'token.remember.forget': 'Stop remembering & clear now',
+
+    'audit.priv.title': 'Least-privilege principle · most important',
+    'audit.priv.desc': 'Grant only what this page really needs: <strong>only the target repo</strong> (Only select repositories) · <strong>Contents: Read and write</strong> · <strong>Metadata: Read-only</strong> · <strong>Expiration: 7 or 30 days</strong>. Never check any other scope (<code>repo</code>, <code>workflow</code>, <code>admin:*</code>, <code>delete_repo</code>, <code>gist</code>, …).',
+    'audit.title.danger': 'This token is over-privileged — it violates least privilege',
+    'audit.title.warn': 'This token is not least-privilege — tighten it now',
+    'audit.title.ok': 'Permission check passed: least privilege',
+    'audit.title.unknown': 'Couldn\'t auto-detect this fine-grained token\'s repository scope',
+    'audit.classic.danger': 'This is a <strong>Classic Token</strong> with high-risk scopes: <code>{0}</code> — it can read and write <strong>all repositories (including private ones)</strong> in your account, far beyond what this site needs. Switch to a fine-grained token.',
+    'audit.classic.warn': 'This is a <strong>Classic Token</strong> (scopes: <code>{0}</code>) — it can read and write <strong>all your public repositories</strong>. Still not least-privilege; switch to a fine-grained token limited to the target repo.',
+    'audit.fg.multi': 'This fine-grained token can access <strong>{0} repositories</strong>: {1}. Edit the token on GitHub, set Repository access to "Only select repositories" and check only the target repo.',
+    'audit.fg.single': 'Fine-grained token: can access only 1 repository ({0}) — least privilege ✓',
+    'audit.fg.single0': 'Fine-grained token: no accessible repository found — make sure the target repo is selected on GitHub.',
+    'audit.fg.unknown': 'Couldn\'t read this token\'s repository list. Please confirm on GitHub that only the target repo is selected and Contents is the minimum needed.',
+    'audit.modal.title': 'Token permission warning',
+    'audit.howto': 'How to tighten: GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → edit this token: set Repository access to "Only select repositories" with only the target repo, Contents to Read and write as needed, and Expiration to 7 or 30 days.',
+    'audit.link.edit': 'Manage token on GitHub ↗',
+    'audit.btn.ok': 'Got it',
 
     'err.unknown': 'Unknown error',
     'err.network': 'Network request failed, please check your connection',
@@ -1169,6 +1234,7 @@ async function gh(path, opts = {}) {
   }
   setPending(-1);
   updateRate(res);
+  try { state.lastScopes = res.headers.get('x-oauth-scopes'); } catch (e) { /* ignore */ }
   if (!res.ok) {
     let msg = '';
     try { const j = await res.json(); msg = j.message || ''; } catch (_) { /* ignore */ }
@@ -1180,16 +1246,78 @@ async function gh(path, opts = {}) {
   return res.json();
 }
 
+/* ================= Token 权限检测（最小权限原则） ================= */
+const AUDIT_WARNED_KEY = 'ghw.audit.warned';
+function isHighRiskScope(sc) {
+  if (/^(admin:|write:|delete:|manage_|repo:)/.test(sc)) return true;
+  return ['repo', 'delete_repo', 'gist', 'user', 'workflow', 'project', 'codespace', 'copilot', 'notifications', 'security_events'].indexOf(sc) > -1;
+}
+/* 登录后检查 Token 权限是否最小化：
+ * - Classic Token：响应头 x-oauth-scopes 会列出全部 scope → 直接判断有没有越权
+ * - Fine-grained Token：没有 scope 头 → 调 /user/repos 看它能访问几个仓库，>1 即没有「只勾目标仓库」 */
+async function auditToken() {
+  const raw = state.lastScopes;
+  if (raw && String(raw).trim()) {
+    const scopes = String(raw).split(',').map(x => x.trim()).filter(Boolean);
+    const high = scopes.filter(isHighRiskScope);
+    if (high.length) return { level: 'danger', kind: 'classic-danger', scopes: scopes, high: high };
+    return { level: 'warn', kind: 'classic-warn', scopes: scopes, high: [] };
+  }
+  let repos = null;
+  try {
+    const list = await gh('/user/repos?per_page=100&sort=updated');
+    if (Array.isArray(list)) repos = list.map(r => r.full_name || (((r.owner && r.owner.login) ? r.owner.login + '/' : '') + (r.name || '')));
+  } catch (e) { repos = null; }
+  if (repos === null) return { level: 'unknown', kind: 'fg-unknown', repos: null };
+  if (repos.length > 1) return { level: 'danger', kind: 'fg-multi', repos: repos };
+  return { level: 'ok', kind: 'fg-single', repos: repos };
+}
+function auditNeedsPopup(a) { return !!a && (a.level === 'danger' || a.level === 'warn'); }
+function privCalloutHtml() {
+  return '<div class="sec-callout"><div class="sc-ico">🔐</div><div>' +
+    '<div class="sc-title">' + t('audit.priv.title') + '</div>' +
+    '<div class="sc-desc">' + t('audit.priv.desc') + '</div></div></div>';
+}
+function auditCalloutHtml(a) {
+  if (!a) return '';
+  let cls, ico, title, desc;
+  if (a.kind === 'classic-danger') {
+    cls = 'danger'; ico = '⛔'; title = t('audit.title.danger'); desc = t('audit.classic.danger', esc(a.high.join(', ')));
+  } else if (a.kind === 'classic-warn') {
+    cls = 'danger'; ico = '⚠️'; title = t('audit.title.warn'); desc = t('audit.classic.warn', esc(a.scopes.join(', ')));
+  } else if (a.kind === 'fg-multi') {
+    const names = a.repos.slice(0, 5).join('、') + (a.repos.length > 5 ? ' …' : '');
+    cls = 'danger'; ico = '⛔'; title = t('audit.title.danger'); desc = t('audit.fg.multi', a.repos.length, esc(names));
+  } else if (a.kind === 'fg-single') {
+    cls = 'ok'; ico = '✅'; title = t('audit.title.ok');
+    desc = (a.repos && a.repos.length) ? t('audit.fg.single', esc(a.repos[0])) : t('audit.fg.single0');
+  } else {
+    cls = 'info'; ico = 'ℹ️'; title = t('audit.title.unknown'); desc = t('audit.fg.unknown');
+  }
+  return '<div class="sec-callout ' + cls + '"><div class="sc-ico">' + ico + '</div><div><div class="sc-title">' + title + '</div><div class="sc-desc">' + desc + '</div></div></div>';
+}
+function showAuditModal(a) {
+  if (!auditNeedsPopup(a)) return;
+  showModal({
+    title: t('audit.modal.title'),
+    body: auditCalloutHtml(a) +
+      '<p class="modal-desc" style="margin-bottom:8px">' + t('audit.howto') + '</p>' +
+      '<p class="modal-desc" style="margin-bottom:2px"><a href="https://github.com/settings/tokens" target="_blank" rel="noopener noreferrer">' + t('audit.link.edit') + '</a></p>',
+    actions: [{ label: t('audit.btn.ok'), class: 'primary', onClick: () => closeModal(true) }],
+  });
+}
+
 /* ================= 登录 / Token ================= */
 async function login(token, remember, { silent = false } = {}) {
   token = String(token || '').trim();
   if (!token) throw new Error(t('token.need'));
-  const prevToken = state.token, prevUser = state.user;
+  const prevToken = state.token, prevUser = state.user, prevAudit = state.audit;
   state.token = token;
   try {
     state.user = await gh('/user');
+    state.audit = await auditToken();   // 登录即检测权限是否最小化
   } catch (e) {
-    state.token = prevToken; state.user = prevUser;
+    state.token = prevToken; state.user = prevUser; state.audit = prevAudit;
     throw e;
   }
   tokenStore.set(token, !!remember);
@@ -1203,6 +1331,7 @@ function handleLogout() {
   state.owner = ''; state.name = ''; state.repoInfo = null; state.empty = false;
   state.branches = []; state.branch = ''; state.path = []; state.items = [];
   state.file = null; state.history = []; state.rate = null; state.myRepos = null;
+  state.audit = null; state.lastScopes = null;
   tokenStore.clear(); localStorage.removeItem(LS.repo);
   const ri = $('#repoInput'); if (ri) ri.value = '';
   closeHistory(); closeModal(false);
@@ -1212,10 +1341,17 @@ function handleLogout() {
 
 function openTokenModal() {
   const hasToken = !!state.token;
-  const remember = localStorage.getItem(PERM.remember) === '1';   // 默认不勾选：默认只保留在当前标签页会话
+  const remember = localStorage.getItem(PERM.remember) !== '0';   // 默认「记住密令」开启；取消勾选并保存即取消记忆
+  let rememberedNow = false;
+  try { rememberedNow = localStorage.getItem(PERM.remember) === '1' && !!localStorage.getItem(PERM.token); } catch (e) { /* ignore */ }
+  const rememberStateHtml = rememberedNow
+    ? t('token.remember.state.on') + '<button type="button" class="link-btn" id="forgetTokenBtn">' + t('token.remember.forget') + '</button>'
+    : (hasToken ? t('token.remember.state.off') : '');
   showModal({
     title: hasToken ? t('token.title.edit') : t('token.title.set'),
     body: `
+      ${privCalloutHtml()}
+      ${auditCalloutHtml(state.audit)}
       <p class="modal-desc">${t('token.desc')}${hasToken ? ' ' + t('token.desc.current', esc(state.user.login)) : ''}</p>
       <div class="field">
         <label for="tokenInput">${t('token.label')}</label>
@@ -1226,7 +1362,8 @@ function openTokenModal() {
         </div>
         <div class="hint">${t('token.hint')}</div>
       </div>
-      <label class="check-row"><input type="checkbox" id="rememberToken" ${remember ? 'checked' : ''}><span>${t('token.remember')}</span></label>
+      <label class="check-row" style="margin-bottom:6px"><input type="checkbox" id="rememberToken" ${remember ? 'checked' : ''}><span>${t('token.remember')}</span></label>
+      <div class="audit-line" id="rememberState">${rememberStateHtml}</div>
       <div class="help-box">
         <div class="help-title">${t('token.help.title')}</div>
         <ul>
@@ -1270,6 +1407,14 @@ function openTokenModal() {
         }
       });
       inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); handleTokenSave(); } });
+      const fb = $('#forgetTokenBtn', root);
+      if (fb) fb.addEventListener('click', () => {
+        if (!state.token) return;
+        tokenStore.set(state.token, false);
+        const cb = $('#rememberToken', root); if (cb) cb.checked = false;
+        const rs = $('#rememberState', root); if (rs) rs.innerHTML = t('token.remember.state.off');
+        toast(t('token.remember.off'), 'success', 2800);
+      });
     },
   });
 }
@@ -1278,11 +1423,17 @@ async function handleTokenSave(btn) {
   const inp = $('#tokenInput');
   if (!inp) return;
   const token = inp.value.trim();
+  const remember = $('#rememberToken') ? $('#rememberToken').checked : true;
   if (!token) {
-    if (state.token) { closeModal(false); renderAll(); return; }
+    if (state.token) {
+      // 留空 = 保留现有 Token，同时把「记住密令」的勾选变化生效（取消勾选 → 立刻清除本机长期保存的密令）
+      tokenStore.set(state.token, remember);
+      closeModal(false); renderAll();
+      toast(remember ? t('token.remember.on') : t('token.remember.off'), 'success', 2800);
+      return;
+    }
     toast(t('token.need'), 'error'); inp.focus(); return;
   }
-  const remember = $('#rememberToken') ? $('#rememberToken').checked : false;
   if (btn) { btn.disabled = true; btn.textContent = t('token.verifying'); }
   try {
     await login(token, remember);
@@ -1291,6 +1442,11 @@ async function handleTokenSave(btn) {
     if (!state.repoInfo) {
       const saved = localStorage.getItem(LS.repo);
       if (saved) await connectRepo(saved);
+    }
+    // 检测到非最小权限 → 弹出警告
+    if (auditNeedsPopup(state.audit)) {
+      try { sessionStorage.setItem(AUDIT_WARNED_KEY, '1'); } catch (e) { /* ignore */ }
+      showAuditModal(state.audit);
     }
   } catch (e) {
     if (btn && btn.isConnected) { btn.disabled = false; btn.textContent = t('token.verify'); }
@@ -2220,6 +2376,11 @@ async function init() {
       if (savedRepo) await connectRepo(savedRepo, { fromInit: true });
       else toast(t('token.auto', '@' + state.user.login), 'success', 2400);
       if (legacyCleared) toast(t('token.legacy.purged'), 'info', 5200);
+      if (auditNeedsPopup(state.audit)) {
+        let warned = false;
+        try { warned = sessionStorage.getItem(AUDIT_WARNED_KEY) === '1'; } catch (e) { /* ignore */ }
+        if (!warned) { try { sessionStorage.setItem(AUDIT_WARNED_KEY, '1'); } catch (e) { /* ignore */ } showAuditModal(state.audit); }
+      }
     } catch (e) {
       state.token = ''; state.user = null;
       tokenStore.clear();
@@ -2239,11 +2400,14 @@ let lastActiveAt = Date.now();
 
 function lockSession() {
   if (!state.token) return;
-  state.token = ''; state.user = null; state.myRepos = null;
-  tokenStore.clear();
+  let keepRemembered = false;
+  try { keepRemembered = localStorage.getItem(PERM.remember) === '1' && !!localStorage.getItem(PERM.token); } catch (e) { /* ignore */ }
+  state.token = ''; state.user = null; state.myRepos = null; state.audit = null;
+  try { sessionStorage.removeItem(SS.token); } catch (e) { /* ignore */ }
+  if (!keepRemembered) tokenStore.clear();   // 未开启「记住密令」→ 彻底清除；已记住 → 只清页面内存，刷新后自动重连
   if (modalState) closeModal(false);
   renderAll();
-  toast(t('lock.idle'), 'error', 5200);
+  toast(keepRemembered ? t('lock.idle.kept') : t('lock.idle'), 'error', 5600);
 }
 
 setInterval(() => {
