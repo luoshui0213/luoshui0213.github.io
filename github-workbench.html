@@ -3,6 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<!-- 安全策略 CSP：脚本/样式只允许本页内联，图片只允许 GitHub 头像域，网络请求只允许 api.github.com。
+     即使页面某处出现注入，也无法把 Token 发到任何第三方地址。 -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src https://avatars.githubusercontent.com https://*.githubusercontent.com data: blob:; connect-src https://api.github.com; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
 <title>GitHub 仓库工作台 · Token 读写</title>
 <style>
 /* ================= 基础变量 ================= */
@@ -438,7 +442,54 @@ select{appearance:none;-webkit-appearance:none;padding-right:28px;font-family:va
 const $ = (sel, el = document) => el.querySelector(sel);
 const $$ = (sel, el = document) => Array.from(el.querySelectorAll(sel));
 
+/* 存储键：
+ * - LS.token / LS.remember：旧版「默认长期保存 Token」的键，只在升级时清理用
+ * - SS.token：新版本默认 —— 只写 sessionStorage（当前标签页会话，关闭标签页即清除）
+ * - PERM.*：只有用户主动勾选「长期记住」时才写入 localStorage  */
 const LS = { token: 'ghw.token', remember: 'ghw.remember', repo: 'ghw.repo', lang: 'ghw.lang' };
+const SS = { token: 'ghw.sess.token' };
+const PERM = { token: 'ghw.remember.token', remember: 'ghw.remember.on' };
+
+const tokenStore = {
+  /* 读取顺序：会话级 Token → 主动「记住」的长期 Token；旧版遗留的长期 Token 不在其列（会被清除，需重新输入） */
+  get() {
+    try {
+      const v = sessionStorage.getItem(SS.token);
+      if (v) return { token: v, remembered: localStorage.getItem(PERM.remember) === '1' && localStorage.getItem(PERM.token) === v };
+    } catch (e) { /* ignore */ }
+    try {
+      if (localStorage.getItem(PERM.remember) === '1') {
+        const tok = localStorage.getItem(PERM.token);
+        if (tok) {
+          try { sessionStorage.setItem(SS.token, tok); } catch (e) { /* ignore */ }
+          return { token: tok, remembered: true };
+        }
+      }
+    } catch (e) { /* ignore */ }
+    return { token: '', remembered: false };
+  },
+  set(token, remember) {
+    try { sessionStorage.setItem(SS.token, token); } catch (e) { /* ignore */ }
+    try {
+      if (remember) { localStorage.setItem(PERM.token, token); localStorage.setItem(PERM.remember, '1'); }
+      else { localStorage.removeItem(PERM.token); localStorage.removeItem(PERM.remember); }
+    } catch (e) { /* ignore */ }
+  },
+  clear() {
+    try { sessionStorage.removeItem(SS.token); } catch (e) { /* ignore */ }
+    try { localStorage.removeItem(PERM.token); localStorage.removeItem(PERM.remember); } catch (e) { /* ignore */ }
+    tokenStore.purgeLegacy();
+  },
+  /* 清除旧版默认写进 localStorage 的长期 Token；返回是否确实清掉了旧数据 */
+  purgeLegacy() {
+    let had = false;
+    try {
+      if (localStorage.getItem(LS.token)) { localStorage.removeItem(LS.token); had = true; }
+      if (localStorage.getItem(LS.remember) !== null) localStorage.removeItem(LS.remember);
+    } catch (e) { /* ignore */ }
+    return had;
+  },
+};
 
 const state = {
   lang: 'zh',
@@ -539,7 +590,7 @@ const I18N = {
 
     'token.title.set': '设置 GitHub Token',
     'token.title.edit': 'Token 设置',
-    'token.desc': '本页面直接调用 GitHub 官方 REST API。Token 只保存在当前浏览器，只会发送给 <code>api.github.com</code>，不经过任何第三方服务器。',
+    'token.desc': '本页面直接调用 GitHub 官方 REST API。Token 默认只保存在当前标签页的会话存储里（关闭标签页即自动清除），只会发送给 <code>api.github.com</code>，不经过任何第三方服务器。',
     'token.desc.current': '当前已连接 <code>@{0}</code>，留空则保留现有 Token。',
     'token.label': 'Personal Access Token',
     'token.clip': '剪贴板',
@@ -547,10 +598,11 @@ const I18N = {
     'token.hide': '隐藏',
     'token.show': '显示',
     'token.hint': '默认以普通文本输入，保证长按可粘贴；粘贴完成后可点「隐藏」遮罩。若安全键盘仍禁用长按粘贴，点「剪贴板」按钮直接读取，或在系统输入法中切换为普通键盘。',
-    'token.remember': '记住 Token（保存在本浏览器 localStorage，下次打开自动连接）',
+    'token.remember': '在本浏览器长期记住 Token（写入 localStorage，下次打开自动连接；公用电脑请勿勾选）',
     'token.help.title': 'Token 需要什么权限？',
-    'token.help.fg': '<strong>Fine-grained token（推荐）</strong>：Repository access 选择目标仓库，Permissions → Contents 设为 <strong>Read and write</strong>（Metadata 保持默认只读即可）。',
-    'token.help.classic': '<strong>Classic token</strong>：勾选 <code>repo</code> 范围（仅操作公开仓库可只勾 <code>public_repo</code>）。',
+    'token.help.fg': '<strong>Fine-grained token（推荐）</strong>：Repository access 只选目标仓库；Permissions → Contents 设为 <strong>Read and write</strong>（Metadata 保持默认只读即可）；Expiration 建议设短（如 7 天或 30 天），到期自动失效。',
+    'token.help.classic': '<strong>Classic token（不推荐）</strong>：权限过大。若必须使用，只操作公开仓库时只勾 <code>public_repo</code>、不要勾整个 <code>repo</code>，并设较短的 Expiration。',
+    'token.help.sec': '<strong>安全加固</strong>：本页已启用严格 CSP（只允许连接 api.github.com，不加载任何外部脚本）；Token 默认只存当前标签页，15 分钟无操作自动清除。',
     'token.link.fg': '创建 Fine-grained Token ↗',
     'token.link.classic': '创建 Classic Token ↗',
     'token.clear': '清除已保存 Token',
@@ -566,6 +618,8 @@ const I18N = {
     'token.clip.unsupported': '当前环境不支持读取剪贴板，请长按输入框手动粘贴',
     'token.clip.fail': '剪贴板读取失败：请长按输入框手动粘贴，或切换普通输入法',
     'token.auto': '已自动连接 GitHub：{0}',
+    'token.legacy.purged': '安全升级：已清除旧版长期保存在本机的 Token，请重新输入（新版本默认只保存在当前标签页）',
+    'lock.idle': '已自动锁定：15 分钟未操作，Token 已从本机清除；重新输入 Token 后可继续编辑',
 
     'err.unknown': '未知错误',
     'err.network': '网络请求失败，请检查网络连接',
@@ -768,7 +822,7 @@ const I18N = {
 
     'token.title.set': 'Set GitHub Token',
     'token.title.edit': 'Token Settings',
-    'token.desc': 'This page calls the official GitHub REST API directly. Your token stays in this browser only and is sent only to <code>api.github.com</code> — never to any third-party server.',
+    'token.desc': 'This page calls the official GitHub REST API directly. By default your token is kept only in this tab\'s session storage (cleared when the tab closes) and is sent only to <code>api.github.com</code> — never to any third-party server.',
     'token.desc.current': 'Currently connected as <code>@{0}</code>; leave blank to keep the existing token.',
     'token.label': 'Personal Access Token',
     'token.clip': 'Clipboard',
@@ -776,10 +830,11 @@ const I18N = {
     'token.hide': 'Hide',
     'token.show': 'Show',
     'token.hint': 'Plain text input is used by default so long-press paste keeps working; tap "Hide" to mask it after pasting. If a secure keyboard still blocks paste, tap "Clipboard" to read it directly, or switch to a regular keyboard.',
-    'token.remember': 'Remember token (saved in this browser\'s localStorage; auto-connect next time)',
+    'token.remember': 'Remember token in this browser (stored in localStorage; auto-connect next time — not on shared computers)',
     'token.help.title': 'What permissions does the token need?',
-    'token.help.fg': '<strong>Fine-grained token (recommended)</strong>: under Repository access pick the target repo, and set Permissions → Contents to <strong>Read and write</strong> (Metadata stays read-only by default).',
-    'token.help.classic': '<strong>Classic token</strong>: check the <code>repo</code> scope (<code>public_repo</code> alone is enough for public repositories).',
+    'token.help.fg': '<strong>Fine-grained token (recommended)</strong>: under Repository access pick only the target repo; set Permissions → Contents to <strong>Read and write</strong> (Metadata stays read-only by default); set a short Expiration (e.g. 7 or 30 days) so it expires automatically.',
+    'token.help.classic': '<strong>Classic token (not recommended)</strong>: it grants broad access. If you must use it, check only <code>public_repo</code> for public repositories (not the whole <code>repo</code> scope) and set a short Expiration.',
+    'token.help.sec': '<strong>Hardening</strong>: strict CSP is enabled (connections limited to api.github.com, no external scripts); by default the token lives only in this tab and is cleared after 15 minutes of inactivity.',
     'token.link.fg': 'Create fine-grained token ↗',
     'token.link.classic': 'Create classic token ↗',
     'token.clear': 'Clear saved token',
@@ -795,6 +850,8 @@ const I18N = {
     'token.clip.unsupported': 'Clipboard reading isn\'t supported here — long-press the input to paste manually',
     'token.clip.fail': 'Couldn\'t read the clipboard: long-press the input to paste manually, or switch to a regular keyboard',
     'token.auto': 'Auto-connected to GitHub: {0}',
+    'token.legacy.purged': 'Security upgrade: the old token that was kept permanently on this device has been cleared — please enter it again (it is now kept only in this tab by default)',
+    'lock.idle': 'Auto-locked: no activity for 15 minutes, so the token was cleared from this device. Enter your token again to keep editing.',
 
     'err.unknown': 'Unknown error',
     'err.network': 'Network request failed, please check your connection',
@@ -1135,8 +1192,7 @@ async function login(token, remember, { silent = false } = {}) {
     state.token = prevToken; state.user = prevUser;
     throw e;
   }
-  if (remember) localStorage.setItem(LS.token, token); else localStorage.removeItem(LS.token);
-  localStorage.setItem(LS.remember, remember ? '1' : '0');
+  tokenStore.set(token, !!remember);
   renderHeader();
   if (!silent) toast(t('token.connected', '@' + state.user.login), 'success');
   return state.user;
@@ -1147,7 +1203,7 @@ function handleLogout() {
   state.owner = ''; state.name = ''; state.repoInfo = null; state.empty = false;
   state.branches = []; state.branch = ''; state.path = []; state.items = [];
   state.file = null; state.history = []; state.rate = null; state.myRepos = null;
-  localStorage.removeItem(LS.token); localStorage.removeItem(LS.repo);
+  tokenStore.clear(); localStorage.removeItem(LS.repo);
   const ri = $('#repoInput'); if (ri) ri.value = '';
   closeHistory(); closeModal(false);
   renderAll();
@@ -1156,7 +1212,7 @@ function handleLogout() {
 
 function openTokenModal() {
   const hasToken = !!state.token;
-  const remember = localStorage.getItem(LS.remember) !== '0';
+  const remember = localStorage.getItem(PERM.remember) === '1';   // 默认不勾选：默认只保留在当前标签页会话
   showModal({
     title: hasToken ? t('token.title.edit') : t('token.title.set'),
     body: `
@@ -1164,7 +1220,7 @@ function openTokenModal() {
       <div class="field">
         <label for="tokenInput">${t('token.label')}</label>
         <div class="input-row">
-          <input type="text" id="tokenInput" class="mono" placeholder="github_pat_… 或 ghp_…" autocomplete="off" spellcheck="false" inputmode="text">
+          <input type="text" id="tokenInput" class="mono" placeholder="github_pat_… 或 ghp_…" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" inputmode="text" data-lpignore="true" data-1p-ignore="true">
           <button type="button" class="btn ghost sm" id="clipToken" title="${esc(t('token.clip.title'))}"><svg class="ico"><use href="#i-clip"/></svg><span>${t('token.clip')}</span></button>
           <button type="button" class="btn ghost sm" id="toggleToken">${t('token.hide')}</button>
         </div>
@@ -1176,10 +1232,11 @@ function openTokenModal() {
         <ul>
           <li>${t('token.help.fg')}</li>
           <li>${t('token.help.classic')}</li>
+          <li>${t('token.help.sec')}</li>
         </ul>
         <div class="help-links">
-          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">${t('token.link.fg')}</a>
-          <a href="https://github.com/settings/tokens/new?scopes=repo&description=github-workbench" target="_blank" rel="noopener">${t('token.link.classic')}</a>
+          <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener noreferrer">${t('token.link.fg')}</a>
+          <a href="https://github.com/settings/tokens/new?scopes=public_repo&description=github-workbench" target="_blank" rel="noopener noreferrer">${t('token.link.classic')}</a>
         </div>
       </div>`,
     actions: [
@@ -1225,7 +1282,7 @@ async function handleTokenSave(btn) {
     if (state.token) { closeModal(false); renderAll(); return; }
     toast(t('token.need'), 'error'); inp.focus(); return;
   }
-  const remember = $('#rememberToken') ? $('#rememberToken').checked : true;
+  const remember = $('#rememberToken') ? $('#rememberToken').checked : false;
   if (btn) { btn.disabled = true; btn.textContent = t('token.verifying'); }
   try {
     await login(token, remember);
@@ -2152,22 +2209,46 @@ async function init() {
   bindEvents();
   renderAll();
 
-  const savedToken = localStorage.getItem(LS.token);
+  // 安全升级：旧版默认把 Token 长期写进 localStorage —— 这里直接清掉，需要重新输入一次
+  const legacyCleared = tokenStore.purgeLegacy();
+  const saved = tokenStore.get();
   const savedRepo = localStorage.getItem(LS.repo);
-  if (savedToken) {
+  if (saved.token) {
     try {
-      await login(savedToken, true, { silent: true });
+      await login(saved.token, saved.remembered, { silent: true });
       renderAll();
       if (savedRepo) await connectRepo(savedRepo, { fromInit: true });
       else toast(t('token.auto', '@' + state.user.login), 'success', 2400);
+      if (legacyCleared) toast(t('token.legacy.purged'), 'info', 5200);
     } catch (e) {
       state.token = ''; state.user = null;
-      localStorage.removeItem(LS.token);
+      tokenStore.clear();
       renderAll();
       toast(t('token.invalid.saved'), 'error', 3600);
     }
+  } else if (legacyCleared) {
+    toast(t('token.legacy.purged'), 'info', 5600);
   }
 }
+
+/* ================= 空闲自动锁定 ================= */
+const IDLE_LOCK_MS = 15 * 60 * 1000;   // 15 分钟无操作 → 自动清除 Token（保留编辑器里未提交的文字）
+let lastActiveAt = Date.now();
+['pointerdown', 'keydown', 'input', 'wheel', 'touchstart'].forEach(ev =>
+  document.addEventListener(ev, () => { lastActiveAt = Date.now(); }, { passive: true, capture: true }));
+
+function lockSession() {
+  if (!state.token) return;
+  state.token = ''; state.user = null; state.myRepos = null;
+  tokenStore.clear();
+  if (modalState) closeModal(false);
+  renderAll();
+  toast(t('lock.idle'), 'error', 5200);
+}
+
+setInterval(() => {
+  if (state.token && Date.now() - lastActiveAt > IDLE_LOCK_MS) lockSession();
+}, 20000);
 
 document.addEventListener('DOMContentLoaded', init);
 </script>
