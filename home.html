@@ -2647,39 +2647,178 @@ int main()
       <p class="mono" style="font-size:12.5px;color:var(--c-text-mute);">© 2024 Luo_Shui. All Rights Reserved.</p>
     </article>
 
-    <article class="card cl-card">
-      <h3>版本修改说明<span class="cl-now">v3.0</span></h3>
-      <p class="cl-lead">按仓库提交记录整理，点击任意版本展开细节。</p>
-
-      <details class="cl-fold">
-        <summary><span class="cl-v">v3.0</span><span class="cl-t">统计接入与加载容错</span><span class="cl-d">2026.12.04</span></summary>
-        <div class="cl-body"><ul>
-          <li>四个页面接入 GoatCounter 访问统计，代号 chinory</li>
-          <li>count.js 收进仓库改为同域加载，避开拦截与网络抖动</li>
-          <li>音游埋点：开始游戏 / 选曲 / 结算</li>
-          <li>加载失败兜底面板：重试 / 复制直链 / 打开下载页</li>
-        </ul></div>
-      </details>
-
-      <details class="cl-fold">
-        <summary><span class="cl-v">v2.0</span><span class="cl-t">首页重制与 SCP 档案板块</span><span class="cl-d">2026.11.29</span></summary>
-        <div class="cl-body"><ul>
-          <li>SCP 头部升级：TOP SECRET 密级条、LEVEL 4、档案编号</li>
-          <li>新增基金会宣言区块与密级丝带</li>
-          <li>SCP 档案 5 篇 + SCP-5000 特写，后室扩至 11 篇</li>
-          <li>徽记按官方 SVG 重绘为轮廓细线荧光版</li>
-        </ul></div>
-      </details>
-
-      <details class="cl-fold">
-        <summary><span class="cl-v">v1.6</span><span class="cl-t">音游 MV 播放与性能降档</span><span class="cl-d">2026.11.28</span></summary>
-        <div class="cl-body"><ul>
-          <li>内置曲优先直出 MV，失败自动回退音频</li>
-          <li>顶部 15 秒降档提示，可一键回退原模式</li>
-        </ul></div>
-      </details>
-
-      <a class="cl-all" href="changelog.html">查看完整修改说明 →</a>
+    <article class="card cl-card" id="versionLog">
+      <h3>版本修改说明<span class="cl-now" id="clCount">更新日志</span></h3>
+      <p class="cl-lead">数据源：仓库根目录 <code>log.txt</code>（每次推送自动写入），按时间从新到旧排列。</p>
+      <div class="cl-log" id="clLog" role="log" aria-live="polite">
+<div class="cl-line"><time class="cl-time">2026-12-19 22:41</time><span class="cl-msg">style(home): 采用霓虹极光 Aurora 风格（居中大标题、横向授时条、极光描边卡片）</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 21:01</time><span class="cl-msg">security: 权限最小化醒目提示、Token 权限检测警告、记住密令默认开启且可随时取消</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 20:20</time><span class="cl-msg">security: 加固 github-workbench（CSP、会话级 Token、空闲自动锁定、最小权限指引）</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 16:04</time><span class="cl-msg">fix: 补回 gh-counter.js 访问计数脚本</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 15:43</time><span class="cl-msg">更新 home.html 修改背景音乐顺序</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 15:21</time><span class="cl-msg">feat(home): B站视频优先唤起客户端，失败提示并自动回退网页版</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 11:25</time><span class="cl-msg">更新 github-workbench.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 11:21</time><span class="cl-msg">更新 github-workbench.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 11:16</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 11:00</time><span class="cl-msg">feat: 加入 GitHub 仓库工作台并在首页 Hero 添加醒目入口</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 08:11</time><span class="cl-msg">更新 home.html 取消via浏览器搜索</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 07:59</time><span class="cl-msg">更新 home.html 尝试加入via浏览器搜索源码</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-19 07:48</time><span class="cl-msg">更新 home.html v1.7.3</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-12 18:56</time><span class="cl-msg">feat(key-cascade): 曲库改用 musicGame 15 首音频并生成音频谱面，home 增加入口</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 14:46</time><span class="cl-msg">style: SCP徽记去掉圆形底盘与角标，线条直接绘于卡片背景</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 14:28</time><span class="cl-msg">style: SCP徽记改为随主题纯线条(暗灰白/亮近黑)，1:1官方轮廓</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 13:20</time><span class="cl-msg">musicGame: 左下旋转钮 + 音符分档精致渲染 + 自动升档</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 12:34</time><span class="cl-msg">musicGame: 平滑时钟 / 长按拖尾 / 横屏入口 / 2 轨</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 10:57</time><span class="cl-msg">musicGame: 内置曲歌名统一为 演唱者《歌名》 格式</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 10:45</time><span class="cl-msg">Correct date format in announcement paragraph</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 10:29</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-05 10:14</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-04 23:26</time><span class="cl-msg">新增版本修改说明页面，关于页以折叠卡引入</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-04 21:55</time><span class="cl-msg">musicGame: 加载失败兜底面板（重试/复制直链/打开下载页）</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-04 21:06</time><span class="cl-msg">Localize GoatCounter script and add musicGame events</span></div>
+<div class="cl-line"><time class="cl-time">2026-12-04 20:27</time><span class="cl-msg">Add GoatCounter analytics to pages</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 14:47</time><span class="cl-msg">Update SCP logo and built-in song order</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 10:53</time><span class="cl-msg">首页：后室链接改为 wikidot 并升级视觉；保留代理站兜底</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 10:23</time><span class="cl-msg">首页终端：贴顶固定窗口 + 手机端打字提速</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 10:11</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 10:04</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 01:29</time><span class="cl-msg">更新音游：内置曲 MV 提示延长至15秒</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 01:24</time><span class="cl-msg">更新音游：内置曲尝试直接播放MV，失败回退音频</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 01:14</time><span class="cl-msg">更新音游：保留远程曲名文案，加入顶部15秒降档提示、可回退原模式、MV关闭走audio</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 00:46</time><span class="cl-msg">更新 musicGame.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-29 00:22</time><span class="cl-msg">加入内置曲下载、判定提示与设备自适应</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 22:33</time><span class="cl-msg">更新音游：随机谱面、AUTO、偏移校准、性能优化</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 21:03</time><span class="cl-msg">更新三页面：修复内置曲播放、窄屏布局和长按屏蔽</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 18:11</time><span class="cl-msg">强制触发更新</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 15:20</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:36</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:30</time><span class="cl-msg">Delete time-widget.js</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:29</time><span class="cl-msg">Delete xjcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:29</time><span class="cl-msg">Delete txjcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:29</time><span class="cl-msg">Delete sscover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:28</time><span class="cl-msg">Delete sjcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:27</time><span class="cl-msg">Delete scgcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:27</time><span class="cl-msg">Delete qbycover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:27</time><span class="cl-msg">Delete nhcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:26</time><span class="cl-msg">Delete hyjcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:26</time><span class="cl-msg">Delete gzcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 13:25</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:24</time><span class="cl-msg">Delete dzcover.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:24</time><span class="cl-msg">Delete 9.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:23</time><span class="cl-msg">Delete 8.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:23</time><span class="cl-msg">Delete 7.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:22</time><span class="cl-msg">Delete 6.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:22</time><span class="cl-msg">Delete 5.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:22</time><span class="cl-msg">Delete 4.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:21</time><span class="cl-msg">Delete 3.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:21</time><span class="cl-msg">Delete 2.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:21</time><span class="cl-msg">Delete 11.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:20</time><span class="cl-msg">Delete 10.jpg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 12:20</time><span class="cl-msg">Delete 1.jpeg</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 11:49</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 11:47</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 11:41</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 11:20</time><span class="cl-msg">Create example</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-28 10:51</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-27 21:35</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-27 21:34</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-27 19:35</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-27 19:32</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:40</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:37</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:34</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:32</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:29</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:26</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-22 10:21</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 12:46</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 11:54</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 11:53</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 11:49</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 11:48</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 10:45</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 10:23</time><span class="cl-msg">更新 musicGame.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 10:17</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 10:05</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-21 07:59</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-20 20:19</time><span class="cl-msg">更新 README.md</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-14 21:26</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-14 14:51</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 15:36</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 15:31</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 15:26</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 15:20</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 14:50</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 14:47</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:30</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:27</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:21</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:19</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:16</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:11</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 10:05</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:59</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:57</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:53</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:51</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:48</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:42</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:42</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:39</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:35</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:32</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:28</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:18</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 09:06</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 08:57</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-08 08:46</time><span class="cl-msg">Add files via upload</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 15:22</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 15:13</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 15:11</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 15:08</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:59</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:57</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:56</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:54</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:48</time><span class="cl-msg">更新 time-widget.js</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:43</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:40</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:29</time><span class="cl-msg">更新 time-widget.js</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:25</time><span class="cl-msg">更新 time-widget.js</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:13</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 14:06</time><span class="cl-msg">创建 time-widget.js</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:58</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:55</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:52</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:51</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:46</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:37</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:35</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:29</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:24</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 13:10</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:34</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:31</time><span class="cl-msg">更新 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:23</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:23</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:12</time><span class="cl-msg">创建 home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:09</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 08:01</time><span class="cl-msg">home.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-11-01 00:00</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 23:57</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 23:20</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 23:13</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 23:09</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 22:40</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 22:31</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 22:20</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 22:01</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 21:37</time><span class="cl-msg">更新 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 21:35</time><span class="cl-msg">创建 index.html</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 20:20</time><span class="cl-msg">更新 README.md</span></div>
+<div class="cl-line"><time class="cl-time">2026-10-31 20:16</time><span class="cl-msg">Initial commit</span></div>
+      </div>
+      <a class="cl-all" href="changelog.html">查看旧版修改说明 →</a>
     </article>
   </section>
 </main>
@@ -3663,5 +3802,61 @@ html body .footer{justify-content:center !important;gap:10px 22px !important;tex
   html body .tab{padding:6px 10px !important;font-size:11px !important;}
 }
 </style>
+<style id="cl-log-style">
+/* ========== 版本修改说明 · log.txt（实时读取） ========== */
+.cl-log{
+  max-height:340px;overflow:auto;overscroll-behavior:contain;
+  border:1px solid var(--c-border);border-radius:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.05),rgba(255,255,255,.015));
+  padding:6px;scrollbar-width:thin;
+}
+.cl-log .cl-line{
+  display:grid;grid-template-columns:auto 1fr;gap:4px 12px;align-items:baseline;
+  padding:8px 10px;border-radius:10px;
+}
+.cl-log .cl-line + .cl-line{border-top:1px dashed var(--c-border);}
+.cl-log .cl-line:hover{background:rgba(255,255,255,.05);}
+.cl-log .cl-time{
+  font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+  font-size:11px;color:var(--c-blue);white-space:nowrap;letter-spacing:.02em;
+  padding:1px 6px;border-radius:6px;border:1px solid var(--c-border);background:rgba(139,233,255,.07);
+  align-self:start;
+}
+.cl-log .cl-msg{font-size:13px;line-height:1.6;color:var(--c-text);word-break:break-word;}
+.cl-log .cl-line:first-child .cl-msg{font-weight:700;color:var(--c-blue);}
+.cl-log::-webkit-scrollbar{width:6px;height:6px;}
+.cl-log::-webkit-scrollbar-track{background:transparent;}
+.cl-log::-webkit-scrollbar-thumb{background:var(--c-border-strong);border-radius:99px;}
+@media (max-width:520px){
+  .cl-log{max-height:300px;}
+  .cl-log .cl-line{grid-template-columns:1fr;gap:4px;padding:9px 8px;}
+  .cl-log .cl-time{justify-self:start;}
+}
+</style>
+<script id="cl-log-script">
+(function(){
+  var box=document.getElementById('clLog');
+  if(!box||location.protocol==='file:') return;
+  fetch('log.txt',{cache:'no-store'}).then(function(r){
+    if(!r.ok) throw new Error('log.txt '+r.status);
+    return r.text();
+  }).then(function(text){
+    var lines=text.split(/\r?\n/).map(function(s){return s.trim();}).filter(Boolean);
+    if(!lines.length) return;
+    var frag=document.createDocumentFragment();
+    lines.forEach(function(line){
+      var i=line.indexOf('|');
+      var t=i>=0?line.slice(0,i).trim():'';
+      var m=i>=0?line.slice(i+1).trim():line;
+      var row=document.createElement('div'); row.className='cl-line';
+      if(t){var tm=document.createElement('time'); tm.className='cl-time'; tm.textContent=t; row.appendChild(tm);}
+      var sp=document.createElement('span'); sp.className='cl-msg'; sp.textContent=m; row.appendChild(sp);
+      frag.appendChild(row);
+    });
+    box.textContent=''; box.appendChild(frag);
+    var c=document.getElementById('clCount'); if(c) c.textContent=lines.length+' 条';
+  }).catch(function(){});
+})();
+</script>
 </body>
 </html>
