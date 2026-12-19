@@ -1935,7 +1935,7 @@ html[data-theme="light"] .fd-ribbon{background:repeating-linear-gradient(135deg,
 }
 
 
-/* ========== 版本修改说明（折叠） ========== */
+/* ========== 版本修改说明（读取 log.txt） ========== */
 .cl-card{margin-top:18px;}
 .cl-card h3{justify-content:flex-start;}
 .cl-card .cl-lead{font-size:13px;color:var(--c-text-dim);margin-bottom:13px;}
@@ -1945,48 +1945,6 @@ html[data-theme="light"] .fd-ribbon{background:repeating-linear-gradient(135deg,
   background:var(--grad);letter-spacing:.02em;
 }
 html[data-theme="light"] .cl-now{color:#fff;}
-.cl-fold{
-  position:relative;border:1px solid var(--c-border);border-radius:12px;
-  background:rgba(102,204,255,.035);margin-bottom:8px;overflow:hidden;
-  transition:border-color .25s;
-}
-.cl-fold[open]{border-color:rgba(127,227,255,.3);background:rgba(102,204,255,.055);}
-.cl-fold summary{
-  position:relative;display:grid;grid-template-columns:auto 1fr auto;gap:9px;
-  align-items:center;padding:11px 34px 11px 13px;cursor:pointer;list-style:none;
-  -webkit-tap-highlight-color:transparent;
-}
-.cl-fold summary::-webkit-details-marker{display:none;}
-.cl-fold summary:hover{background:rgba(127,227,255,.05);}
-.cl-fold summary::after{
-  content:"";position:absolute;right:14px;top:50%;width:7px;height:7px;
-  border-right:1.6px solid var(--c-text-mute);border-bottom:1.6px solid var(--c-text-mute);
-  transform:translateY(-70%) rotate(45deg);transition:transform .25s var(--ease),border-color .25s;
-}
-.cl-fold[open] summary::after{transform:translateY(-30%) rotate(-135deg);border-color:var(--c-blue);}
-.cl-v{
-  font:700 11px/1 ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
-  color:#04121a;background:var(--grad);padding:4px 7px;border-radius:5px;
-}
-html[data-theme="light"] .cl-v{color:#fff;}
-.cl-t{font-size:13px;font-weight:600;color:var(--c-text);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.cl-d{font-family:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;font-size:11px;color:var(--c-text-mute);}
-.cl-body{padding:0 13px 12px;border-top:1px dashed var(--c-border);animation:clIn .26s var(--ease);}
-@keyframes clIn{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:none}}
-.cl-body ul{list-style:none;margin:11px 0 0;display:grid;gap:6px;}
-.cl-body li{position:relative;padding-left:13px;font-size:12.5px;line-height:1.62;color:var(--c-text-dim);}
-.cl-body li::before{content:"";position:absolute;left:2px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--c-blue);opacity:.65;}
-.cl-all{
-  display:inline-flex;align-items:center;gap:7px;margin-top:14px;font-size:13px;
-  padding:9px 18px;border-radius:999px;border:1px solid var(--c-border);
-  background:var(--c-surface-2);color:var(--c-text);transition:border-color .25s,transform .25s var(--ease);
-}
-.cl-all:hover{border-color:var(--c-border-strong);transform:translateY(-2px);color:var(--c-blue);}
-@media (max-width:430px){
-  .cl-fold summary{grid-template-columns:auto 1fr;row-gap:3px;padding:10px 32px 10px 11px;}
-  .cl-d{grid-column:2;font-size:10.5px;}
-  .cl-t{font-size:12.5px;}
-}
 </style>
 <script data-goatcounter="https://chinory.goatcounter.com/count"
         async src="count.js"></script>
@@ -2818,7 +2776,6 @@ int main()
 <div class="cl-line"><time class="cl-time">2026-10-31 20:20</time><span class="cl-msg">更新 README.md</span></div>
 <div class="cl-line"><time class="cl-time">2026-10-31 20:16</time><span class="cl-msg">Initial commit</span></div>
       </div>
-      <a class="cl-all" href="changelog.html">查看旧版修改说明 →</a>
     </article>
   </section>
 </main>
