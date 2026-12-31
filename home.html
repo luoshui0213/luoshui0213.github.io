@@ -2136,7 +2136,7 @@ html[data-theme="light"] .cl-now{color:#fff;}
         <h3>最新动态</h3>
         <p>音乐播放列表已接入多首曲目，可在右下角的播放器里切换。</p>
         <p class="mono" style="font-size:12.5px;color:#39c5bb;"><i>哔哩哔哩 (゜-゜)つロ 干杯~</i></p>
-        <p><a class="link" href="https://space.bilibili.com/3707020247042077" target="_blank" rel="noopener">关注作者的哔哩哔哩账号 ↗</a></p>
+        <p><a class="link" href="https://space.bilibili.com/3707020247042077" data-bili-app="bilibili://space/3707020247042077" target="_blank" rel="noopener">关注作者的哔哩哔哩账号 ↗</a></p>
       </article>
     </div>
 
@@ -2691,7 +2691,7 @@ int main()
         <p>该网站使用GitHub Pages 搭建的纯前端、无后端依赖的静态网站，图片与音乐皆放于仓库或外部节点。</p>
         <div class="about-links">
           <a class="btn primary" href="https://github.com/luoshui0213" target="_blank" rel="noopener">前往作者的 GitHub</a>
-          <a class="btn" href="https://space.bilibili.com/3707020247042077" target="_blank" rel="noopener">哔哩哔哩</a>
+          <a class="btn" href="https://space.bilibili.com/3707020247042077" data-bili-app="bilibili://space/3707020247042077" target="_blank" rel="noopener">哔哩哔哩</a>
           <a class="btn" href="mailto:luoshui0213@163.com?subject=创意建议">邮件联系</a>
         </div>
         <div class="stat-row">
@@ -2966,7 +2966,7 @@ int main()
     toastTimer = setTimeout(() => toastEl.classList.remove('is-show'), ms);
   }
 
-  /* ============ B 站视频：优先唤起哔哩哔哩客户端，失败则提示并自动跳转网页版 ============ */
+  /* ============ B 站链接（视频/个人主页）：优先唤起哔哩哔哩客户端，失败则提示并自动跳转网页版 ============ */
   (function initBiliDeepLink() {
     const FAIL_MSG = '跳转到哔哩哔哩客户端失败，已自动跳转到网页版';
     const OPEN_TIMEOUT = 2200;   // 等待客户端被唤起的时长（B 站官方同类逻辑为 2000ms）
